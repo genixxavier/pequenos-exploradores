@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "locale": "es",
+  "items": [
+    {
+      "id": "dog",
+      "kind": "animal",
+      "name": "Perro",
+      "soundFamily": "bark",
+      "habitat": "farm",
+      "introOrder": 1,
+      "assets": {
+        "image": "animals/dog",
+        "sound": "an_dog_onoma",
+        "nameVoice": "an_dog_name"
+      },
+      "script": {
+        "sound": "¡Guau guau!",
+        "name": "El perro."
+      }
+    },
+    {
+      "id": "cat",
+      "kind": "animal",
+      "name": "Gato",
+      "soundFamily": "high",
+      "habitat": "farm",
+      "introOrder": 2,
+      "assets": {
+        "image": "animals/cat",
+        "sound": "an_cat_onoma",
+        "nameVoice": "an_cat_name"
+      },
+      "script": {
+        "sound": "¡Miau!",
+        "name": "El gato."
+      }
+    },
+    {
+      "id": "cow",
+      "kind": "animal",
+      "name": "Vaca",
+      "soundFamily": "low",
+      "habitat": "farm",
+      "introOrder": 3,
+      "assets": {
+        "image": "animals/cow",
+        "sound": "an_cow_onoma",
+        "nameVoice": "an_cow_name"
+      },
+      "script": {
+        "sound": "¡Muuu!",
+        "name": "La vaca."
+      }
+    },
+    {
+      "id": "duck",
+      "kind": "animal",
+      "name": "Pato",
+      "soundFamily": "quack",
+      "habitat": "farm",
+      "introOrder": 4,
+      "assets": {
+        "image": "animals/duck",
+        "sound": "an_duck_onoma",
+        "nameVoice": "an_duck_name"
+      },
+      "script": {
+        "sound": "¡Cuac cuac!",
+        "name": "El pato."
+      }
+    },
+    {
+      "id": "sheep",
+      "kind": "animal",
+      "name": "Oveja",
+      "soundFamily": "bleat",
+      "habitat": "farm",
+      "introOrder": 5,
+      "assets": {
+        "image": "animals/sheep",
+        "sound": "an_sheep_onoma",
+        "nameVoice": "an_sheep_name"
+      },
+      "script": {
+        "sound": "¡Beee!",
+        "name": "La oveja."
+      }
+    },
+    {
+      "id": "pig",
+      "kind": "animal",
+      "name": "Cerdo",
+      "soundFamily": "grunt",
+      "habitat": "farm",
+      "introOrder": 6,
+      "assets": {
+        "image": "animals/pig",
+        "sound": "an_pig_onoma",
+        "nameVoice": "an_pig_name"
+      },
+      "script": {
+        "sound": "¡Oink oink!",
+        "name": "El cerdo."
+      }
+    },
+    {
+      "id": "horse",
+      "kind": "animal",
+      "name": "Caballo",
+      "soundFamily": "neigh",
+      "habitat": "farm",
+      "introOrder": 7,
+      "assets": {
+        "image": "animals/horse",
+        "sound": "an_horse_onoma",
+        "nameVoice": "an_horse_name"
+      },
+      "script": {
+        "sound": "¡Iiiijiii!",
+        "name": "El caballo."
+      }
+    },
+    {
+      "id": "rooster",
+      "kind": "animal",
+      "name": "Gallo",
+      "soundFamily": "crow",
+      "habitat": "farm",
+      "introOrder": 8,
+      "assets": {
+        "image": "animals/rooster",
+        "sound": "an_rooster_onoma",
+        "nameVoice": "an_rooster_name"
+      },
+      "script": {
+        "sound": "¡Quiquiriquí!",
+        "name": "El gallo."
+      }
+    },
+    {
+      "id": "donkey",
+      "kind": "animal",
+      "name": "Burro",
+      "soundFamily": "bray",
+      "habitat": "farm",
+      "introOrder": 9,
+      "assets": {
+        "image": "animals/donkey",
+        "sound": "an_donkey_onoma",
+        "nameVoice": "an_donkey_name"
+      },
+      "script": {
+        "sound": "¡Iáaa, iáaa!",
+        "name": "El burro."
+      }
+    },
+    {
+      "id": "frog",
+      "kind": "animal",
+      "name": "Rana",
+      "soundFamily": "croak",
+      "habitat": "farm",
+      "introOrder": 10,
+      "assets": {
+        "image": "animals/frog",
+        "sound": "an_frog_onoma",
+        "nameVoice": "an_frog_name"
+      },
+      "script": {
+        "sound": "¡Croac croac!",
+        "name": "La rana."
+      }
+    },
+    {
+      "id": "lion",
+      "kind": "animal",
+      "name": "León",
+      "soundFamily": "roar",
+      "habitat": "jungle",
+      "introOrder": 11,
+      "assets": {
+        "image": "animals/lion",
+        "sound": "an_lion_onoma",
+        "nameVoice": "an_lion_name"
+      },
+      "script": {
+        "sound": "¡Roaaar!",
+        "name": "El león."
+      }
+    },
+    {
+      "id": "elephant",
+      "kind": "animal",
+      "name": "Elefante",
+      "soundFamily": "trumpet",
+      "habitat": "jungle",
+      "introOrder": 12,
+      "assets": {
+        "image": "animals/elephant",
+        "sound": "an_elephant_onoma",
+        "nameVoice": "an_elephant_name"
+      },
+      "script": {
+        "sound": "¡Pruuu!",
+        "name": "El elefante."
+      }
+    },
+    {
+      "id": "monkey",
+      "kind": "animal",
+      "name": "Mono",
+      "soundFamily": "chatter",
+      "habitat": "jungle",
+      "introOrder": 13,
+      "assets": {
+        "image": "animals/monkey",
+        "sound": "an_monkey_onoma",
+        "nameVoice": "an_monkey_name"
+      },
+      "script": {
+        "sound": "¡Uh uh ah ah!",
+        "name": "El mono."
+      }
+    },
+    {
+      "id": "bee",
+      "kind": "animal",
+      "name": "Abeja",
+      "soundFamily": "buzz",
+      "habitat": "farm",
+      "introOrder": 14,
+      "assets": {
+        "image": "animals/bee",
+        "sound": "an_bee_onoma",
+        "nameVoice": "an_bee_name"
+      },
+      "script": {
+        "sound": "¡Bzzz!",
+        "name": "La abeja."
+      }
+    },
+    {
+      "id": "chick",
+      "kind": "animal",
+      "name": "Pollito",
+      "soundFamily": "chirp",
+      "habitat": "farm",
+      "introOrder": 15,
+      "assets": {
+        "image": "animals/chick",
+        "sound": "an_chick_onoma",
+        "nameVoice": "an_chick_name"
+      },
+      "script": {
+        "sound": "¡Pío pío!",
+        "name": "El pollito."
+      }
+    }
+  ]
+}

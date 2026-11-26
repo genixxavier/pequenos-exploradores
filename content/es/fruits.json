@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "locale": "es",
+  "items": [
+    {
+      "id": "apple",
+      "kind": "fruit",
+      "name": "Manzana",
+      "color": "red",
+      "shape": "round",
+      "introOrder": 1,
+      "assets": {
+        "image": "fruits/apple",
+        "nameVoice": "fr_apple_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_apple_nA",
+            "script": "Encuentra la manzana."
+          },
+          {
+            "type": "B",
+            "voice": "fr_apple_nB",
+            "script": "Encuentra la manzana. Es roja y redonda."
+          }
+        ]
+      },
+      "script": {
+        "name": "La manzana."
+      }
+    },
+    {
+      "id": "banana",
+      "kind": "fruit",
+      "name": "Plátano",
+      "color": "yellow",
+      "shape": "long",
+      "introOrder": 2,
+      "assets": {
+        "image": "fruits/banana",
+        "nameVoice": "fr_banana_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_banana_nA",
+            "script": "Encuentra el plátano."
+          },
+          {
+            "type": "B",
+            "voice": "fr_banana_nB",
+            "script": "Encuentra el plátano. Es amarillo y alargado."
+          }
+        ]
+      },
+      "script": {
+        "name": "El plátano."
+      }
+    },
+    {
+      "id": "orange",
+      "kind": "fruit",
+      "name": "Naranja",
+      "color": "orange",
+      "shape": "round",
+      "introOrder": 3,
+      "assets": {
+        "image": "fruits/orange",
+        "nameVoice": "fr_orange_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_orange_nA",
+            "script": "Encuentra la naranja."
+          },
+          {
+            "type": "B",
+            "voice": "fr_orange_nB",
+            "script": "Encuentra la naranja. Es naranja y redonda."
+          }
+        ]
+      },
+      "script": {
+        "name": "La naranja."
+      }
+    },
+    {
+      "id": "strawberry",
+      "kind": "fruit",
+      "name": "Fresa",
+      "color": "red",
+      "shape": "heart",
+      "introOrder": 4,
+      "assets": {
+        "image": "fruits/strawberry",
+        "nameVoice": "fr_strawberry_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_strawberry_nA",
+            "script": "Encuentra la fresa."
+          },
+          {
+            "type": "B",
+            "voice": "fr_strawberry_nB",
+            "script": "Encuentra la fresa. Es roja y tiene puntitos."
+          }
+        ]
+      },
+      "script": {
+        "name": "La fresa."
+      }
+    },
+    {
+      "id": "grapes",
+      "kind": "fruit",
+      "name": "Uvas",
+      "color": "purple",
+      "shape": "cluster",
+      "introOrder": 5,
+      "assets": {
+        "image": "fruits/grapes",
+        "nameVoice": "fr_grapes_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_grapes_nA",
+            "script": "Encuentra las uvas."
+          },
+          {
+            "type": "B",
+            "voice": "fr_grapes_nB",
+            "script": "Encuentra las uvas. Son moradas y vienen en racimo."
+          }
+        ]
+      },
+      "script": {
+        "name": "Las uvas."
+      }
+    },
+    {
+      "id": "watermelon",
+      "kind": "fruit",
+      "name": "Sandía",
+      "color": "green",
+      "shape": "halfmoon",
+      "introOrder": 6,
+      "assets": {
+        "image": "fruits/watermelon",
+        "nameVoice": "fr_watermelon_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_watermelon_nA",
+            "script": "Encuentra la sandía."
+          },
+          {
+            "type": "B",
+            "voice": "fr_watermelon_nB",
+            "script": "Encuentra la sandía. Es verde por fuera y roja por dentro."
+          }
+        ]
+      },
+      "script": {
+        "name": "La sandía."
+      }
+    },
+    {
+      "id": "pear",
+      "kind": "fruit",
+      "name": "Pera",
+      "color": "green",
+      "shape": "pear",
+      "introOrder": 7,
+      "assets": {
+        "image": "fruits/pear",
+        "nameVoice": "fr_pear_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_pear_nA",
+            "script": "Encuentra la pera."
+          },
+          {
+            "type": "B",
+            "voice": "fr_pear_nB",
+            "script": "Encuentra la pera. Es verde y tiene forma de gota."
+          }
+        ]
+      },
+      "script": {
+        "name": "La pera."
+      }
+    },
+    {
+      "id": "pineapple",
+      "kind": "fruit",
+      "name": "Piña",
+      "color": "yellow",
+      "shape": "oval",
+      "introOrder": 8,
+      "assets": {
+        "image": "fruits/pineapple",
+        "nameVoice": "fr_pineapple_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_pineapple_nA",
+            "script": "Encuentra la piña."
+          },
+          {
+            "type": "B",
+            "voice": "fr_pineapple_nB",
+            "script": "Encuentra la piña. Tiene hojas verdes arriba."
+          }
+        ]
+      },
+      "script": {
+        "name": "La piña."
+      }
+    },
+    {
+      "id": "lemon",
+      "kind": "fruit",
+      "name": "Limón",
+      "color": "yellow",
+      "shape": "oval",
+      "introOrder": 9,
+      "assets": {
+        "image": "fruits/lemon",
+        "nameVoice": "fr_lemon_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_lemon_nA",
+            "script": "Encuentra el limón."
+          },
+          {
+            "type": "B",
+            "voice": "fr_lemon_nB",
+            "script": "Encuentra el limón. Es amarillo y muy ácido."
+          }
+        ]
+      },
+      "script": {
+        "name": "El limón."
+      }
+    },
+    {
+      "id": "cherry",
+      "kind": "fruit",
+      "name": "Cereza",
+      "color": "red",
+      "shape": "pair",
+      "introOrder": 10,
+      "assets": {
+        "image": "fruits/cherry",
+        "nameVoice": "fr_cherry_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_cherry_nA",
+            "script": "Encuentra las cerezas."
+          },
+          {
+            "type": "B",
+            "voice": "fr_cherry_nB",
+            "script": "Encuentra las cerezas. Son rojas y van de dos en dos."
+          }
+        ]
+      },
+      "script": {
+        "name": "Las cerezas."
+      }
+    },
+    {
+      "id": "mango",
+      "kind": "fruit",
+      "name": "Mango",
+      "color": "orange",
+      "shape": "oval",
+      "introOrder": 11,
+      "assets": {
+        "image": "fruits/mango",
+        "nameVoice": "fr_mango_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_mango_nA",
+            "script": "Encuentra el mango."
+          },
+          {
+            "type": "B",
+            "voice": "fr_mango_nB",
+            "script": "Encuentra el mango. Es naranja y dulce."
+          }
+        ]
+      },
+      "script": {
+        "name": "El mango."
+      }
+    }
+  ]
+}

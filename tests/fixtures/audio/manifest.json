@@ -1,0 +1,235 @@
+{
+  "fixtureOnly": true,
+  "notice": "ARCHIVOS SOLO PARA PRUEBAS. No son grabaciones reales de animales ni de narración: son señales sintéticas distinguibles. No copiar a public/.",
+  "generator": "scripts/make-audio-fixtures.ts",
+  "sampleRate": 44100,
+  "longSound": {
+    "file": "FIXTURE_ONLY_LONG_6s.mp3",
+    "freqHz": 440,
+    "durationMs": 6000
+  },
+  "items": [
+    {
+      "key": "an_dog_onoma",
+      "file": "FIXTURE_ONLY_an_dog_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 480
+    },
+    {
+      "key": "an_cat_onoma",
+      "file": "FIXTURE_ONLY_an_cat_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 600
+    },
+    {
+      "key": "an_cow_onoma",
+      "file": "FIXTURE_ONLY_an_cow_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 720
+    },
+    {
+      "key": "an_duck_onoma",
+      "file": "FIXTURE_ONLY_an_duck_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 840
+    },
+    {
+      "key": "an_sheep_onoma",
+      "file": "FIXTURE_ONLY_an_sheep_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 960
+    },
+    {
+      "key": "an_pig_onoma",
+      "file": "FIXTURE_ONLY_an_pig_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 1080
+    },
+    {
+      "key": "an_horse_onoma",
+      "file": "FIXTURE_ONLY_an_horse_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 1200
+    },
+    {
+      "key": "an_rooster_onoma",
+      "file": "FIXTURE_ONLY_an_rooster_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 1320
+    },
+    {
+      "key": "an_donkey_onoma",
+      "file": "FIXTURE_ONLY_an_donkey_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 1440
+    },
+    {
+      "key": "an_frog_onoma",
+      "file": "FIXTURE_ONLY_an_frog_onoma.mp3",
+      "freqHz": 300,
+      "durationMs": 1560
+    },
+    {
+      "key": "an_lion_onoma",
+      "file": "FIXTURE_ONLY_an_lion_onoma.mp3",
+      "freqHz": 375,
+      "durationMs": 480
+    },
+    {
+      "key": "an_elephant_onoma",
+      "file": "FIXTURE_ONLY_an_elephant_onoma.mp3",
+      "freqHz": 375,
+      "durationMs": 600
+    },
+    {
+      "key": "an_monkey_onoma",
+      "file": "FIXTURE_ONLY_an_monkey_onoma.mp3",
+      "freqHz": 375,
+      "durationMs": 720
+    },
+    {
+      "key": "an_bee_onoma",
+      "file": "FIXTURE_ONLY_an_bee_onoma.mp3",
+      "freqHz": 375,
+      "durationMs": 840
+    },
+    {
+      "key": "an_chick_onoma",
+      "file": "FIXTURE_ONLY_an_chick_onoma.mp3",
+      "freqHz": 375,
+      "durationMs": 960
+    },
+    {
+      "key": "an_dog_name",
+      "file": "FIXTURE_ONLY_an_dog_name.mp3",
+      "freqHz": 375,
+      "durationMs": 1080
+    },
+    {
+      "key": "an_cat_name",
+      "file": "FIXTURE_ONLY_an_cat_name.mp3",
+      "freqHz": 375,
+      "durationMs": 1200
+    },
+    {
+      "key": "an_cow_name",
+      "file": "FIXTURE_ONLY_an_cow_name.mp3",
+      "freqHz": 375,
+      "durationMs": 1320
+    },
+    {
+      "key": "an_duck_name",
+      "file": "FIXTURE_ONLY_an_duck_name.mp3",
+      "freqHz": 375,
+      "durationMs": 1440
+    },
+    {
+      "key": "an_sheep_name",
+      "file": "FIXTURE_ONLY_an_sheep_name.mp3",
+      "freqHz": 375,
+      "durationMs": 1560
+    },
+    {
+      "key": "an_pig_name",
+      "file": "FIXTURE_ONLY_an_pig_name.mp3",
+      "freqHz": 469,
+      "durationMs": 480
+    },
+    {
+      "key": "an_horse_name",
+      "file": "FIXTURE_ONLY_an_horse_name.mp3",
+      "freqHz": 469,
+      "durationMs": 600
+    },
+    {
+      "key": "an_rooster_name",
+      "file": "FIXTURE_ONLY_an_rooster_name.mp3",
+      "freqHz": 469,
+      "durationMs": 720
+    },
+    {
+      "key": "an_donkey_name",
+      "file": "FIXTURE_ONLY_an_donkey_name.mp3",
+      "freqHz": 469,
+      "durationMs": 840
+    },
+    {
+      "key": "an_frog_name",
+      "file": "FIXTURE_ONLY_an_frog_name.mp3",
+      "freqHz": 469,
+      "durationMs": 960
+    },
+    {
+      "key": "an_lion_name",
+      "file": "FIXTURE_ONLY_an_lion_name.mp3",
+      "freqHz": 469,
+      "durationMs": 1080
+    },
+    {
+      "key": "an_elephant_name",
+      "file": "FIXTURE_ONLY_an_elephant_name.mp3",
+      "freqHz": 469,
+      "durationMs": 1200
+    },
+    {
+      "key": "an_monkey_name",
+      "file": "FIXTURE_ONLY_an_monkey_name.mp3",
+      "freqHz": 469,
+      "durationMs": 1320
+    },
+    {
+      "key": "an_bee_name",
+      "file": "FIXTURE_ONLY_an_bee_name.mp3",
+      "freqHz": 469,
+      "durationMs": 1440
+    },
+    {
+      "key": "an_chick_name",
+      "file": "FIXTURE_ONLY_an_chick_name.mp3",
+      "freqHz": 469,
+      "durationMs": 1560
+    },
+    {
+      "key": "fr_apple_name",
+      "file": "FIXTURE_ONLY_fr_apple_name.mp3",
+      "freqHz": 586,
+      "durationMs": 480
+    },
+    {
+      "key": "fr_banana_name",
+      "file": "FIXTURE_ONLY_fr_banana_name.mp3",
+      "freqHz": 586,
+      "durationMs": 600
+    },
+    {
+      "key": "fr_mango_name",
+      "file": "FIXTURE_ONLY_fr_mango_name.mp3",
+      "freqHz": 586,
+      "durationMs": 720
+    },
+    {
+      "key": "fr_pineapple_name",
+      "file": "FIXTURE_ONLY_fr_pineapple_name.mp3",
+      "freqHz": 586,
+      "durationMs": 840
+    },
+    {
+      "key": "fr_watermelon_name",
+      "file": "FIXTURE_ONLY_fr_watermelon_name.mp3",
+      "freqHz": 586,
+      "durationMs": 960
+    },
+    {
+      "key": "fr_orange_name",
+      "file": "FIXTURE_ONLY_fr_orange_name.mp3",
+      "freqHz": 586,
+      "durationMs": 1080
+    },
+    {
+      "key": "fr_apple_nA",
+      "file": "FIXTURE_ONLY_fr_apple_nA.mp3",
+      "freqHz": 586,
+      "durationMs": 1200
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
+
+/**
+ * Sirve los MP3 de PRUEBA (tests/fixtures/audio/FIXTURE_ONLY_*.mp3) en lugar de los reales,
+ * que aún no existen. Solo se usa desde Playwright: ningún fixture llega a public/ ni al build.
+ * Una clave sin fixture responde como un SPA con archivo inexistente (HTML) → «recurso faltante».
+ */
+const DIR = join(process.cwd(), 'tests/fixtures/audio');
+
+export interface FixtureItem {
+  key: string;
+  file: string;
+  freqHz: number;
+  durationMs: number;
+}
+
+export const fixtureManifest = (): FixtureItem[] =>
+  (JSON.parse(readFileSync(join(DIR, 'manifest.json'), 'utf8')) as { items: FixtureItem[] }).items;
+
+export const fixtureFor = (key: string): FixtureItem => {
+  const item = fixtureManifest().find((i) => i.key === key);
+  if (!item) throw new Error(`Sin fixture para ${key}`);
+  return item;
+};
+
+export async function serveAudioFixtures(page: Page): Promise<{ requested: string[] }> {
+  const requested: string[] = [];
+  await page.route('**/assets/audio/**/*.mp3', async (route) => {
+    const key =
+      new URL(route.request().url()).pathname
+        .split('/')
+        .pop()
+        ?.replace(/\.mp3$/, '') ?? '';
+    requested.push(key);
+    const file = join(DIR, `FIXTURE_ONLY_${key}.mp3`);
+    if (existsSync(file)) {
+      await route.fulfill({ status: 200, contentType: 'audio/mpeg', body: readFileSync(file) });
+    } else {
+      await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' });
+    }
+  });
+  return { requested };
+}
+
+/**
+ * Hace que `key` se sirva con el sonido de PRUEBA de 6 s: así sigue sonando mientras el test
+ * observa (cancelar, salir, animación), sin depender de la velocidad de la máquina.
+ */
+export async function serveLongSound(page: Page, key: string): Promise<void> {
+  const body = readFileSync(join(DIR, 'FIXTURE_ONLY_LONG_6s.mp3'));
+  await page.route(`**/assets/audio/**/${key}.mp3`, (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/mpeg', body }),
+  );
+}
