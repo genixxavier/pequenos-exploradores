@@ -1,43 +1,77 @@
-import { PlaceholderArt, QuestionIcon, ScreenHeader, Stage, StarRating } from '@ui/components';
-import { PLACEHOLDER_ANIMALS, PLACEHOLDER_FRUITS, PLACEHOLDER_TROPHY } from '@ui/placeholders';
+import { catalog, MEDAL_PRAISE_KEY } from '@content/index';
+import { AUDIO_PRIORITY } from '@shared/audio';
+import { rewards, useSaveStore } from '@state/saveStore';
+import { useAudio } from '@ui/audio/AudioProvider';
+import { PlaceholderArt, QuestionIcon, ScreenHeader, Stage, StarIcon } from '@ui/components';
+import { MEDAL_GLYPH } from '@ui/placeholders';
 
 /**
- * Mis recompensas. NO tiene maqueta aprobada (UX-UI §13.2 C3): diseño provisional propio.
- * Datos de ejemplo; las recompensas ganadas nunca se pierden (BR-05).
+ * Mis recompensas: las seis medallas y las estrellas acumuladas (mejor resultado de cada
+ * actividad, sin duplicar repeticiones). NO tiene maqueta aprobada (UX-UI §13.2 C3): diseño
+ * provisional propio. Las medallas ganadas nunca se pierden (BR-05); tocar una reproduce la
+ * felicitación grabada.
  */
-const earned = [
-  PLACEHOLDER_TROPHY,
-  ...PLACEHOLDER_ANIMALS.slice(0, 2),
-  ...PLACEHOLDER_FRUITS.slice(0, 1),
-];
-const TOTAL = 8;
-
 export function RewardsScreen() {
+  const save = useSaveStore((s) => s.save);
+  const audio = useAudio();
+  const total = rewards.totalStars(save);
+  const medals = rewards.medals(save);
+
   return (
     <Stage tone="lavender">
-      <main className="absolute inset-0 flex flex-col">
+      <main className="absolute inset-0 flex flex-col" data-total-stars={total}>
         <ScreenHeader
           title="Mis recompensas"
-          subtitle="Lo que has descubierto"
+          subtitle="Lo que has conseguido"
           backTo="/worlds"
           titleClass="text-deep-reward"
+          tall
         />
-        <div className="mt-3 mb-4 flex justify-center">
-          <StarRating value={3} max={3} size="md" />
-        </div>
-        <ul
-          aria-label="Recompensas"
-          className="grid flex-1 grid-cols-4 content-center justify-items-center gap-6 px-16 pb-12 portrait:grid-cols-2"
+        <p
+          data-testid="total-stars"
+          role="img"
+          aria-label={`${total} de ${rewards.maxStars} estrellas`}
+          className="font-display text-title text-deep-reward mt-2 mb-4 flex items-center justify-center gap-2 font-bold"
         >
-          {Array.from({ length: TOTAL }, (_, i) => {
-            const item = earned[i];
+          <StarIcon className="text-joy text-[64px] drop-shadow-[0_3px_0_var(--color-joy-edge)]" />
+          <span aria-hidden="true">
+            {total} / {rewards.maxStars}
+          </span>
+        </p>
+        <ul
+          aria-label="Medallas"
+          className="grid flex-1 grid-cols-3 content-center justify-items-center gap-6 px-16 pb-12 portrait:grid-cols-2"
+        >
+          {medals.map(({ id, earned }) => {
+            const info = catalog.medals.find((m) => m.id === id);
+            const name = info?.name ?? id;
             return (
               <li
-                key={i}
-                aria-label={item ? `Recompensa ganada: ${item.name}` : 'Recompensa por descubrir'}
-                className={`rounded-card border-chunky grid h-[200px] w-[230px] place-items-center ${item ? 'shadow-card border-white bg-white' : 'border-reward bg-lavender text-deep-reward border-dashed text-[72px]'}`}
+                key={id}
+                data-medal={id}
+                data-earned={earned}
+                aria-label={earned ? `Medalla ganada: ${name}` : 'Medalla por ganar'}
+                className={`rounded-card border-chunky h-[230px] w-[300px] ${earned ? 'shadow-card border-white bg-white' : 'border-reward bg-lavender text-deep-reward border-dashed'}`}
               >
-                {item ? <PlaceholderArt glyph={item.glyph} size={92} /> : <QuestionIcon />}
+                {earned ? (
+                  <button
+                    type="button"
+                    aria-label={`Escuchar felicitación: ${name}`}
+                    onClick={() => {
+                      void audio.play(MEDAL_PRAISE_KEY, { priority: AUDIO_PRIORITY.high });
+                    }}
+                    className="focus-ring rounded-card flex size-full flex-col items-center justify-center gap-1"
+                  >
+                    <PlaceholderArt glyph={MEDAL_GLYPH[id] ?? '🏅'} size={92} />
+                    <span className="font-display text-label text-deep-reward font-bold">
+                      {name}
+                    </span>
+                  </button>
+                ) : (
+                  <span className="grid size-full place-items-center text-[72px]">
+                    <QuestionIcon />
+                  </span>
+                )}
               </li>
             );
           })}

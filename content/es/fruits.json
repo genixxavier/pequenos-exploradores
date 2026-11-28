@@ -298,6 +298,33 @@
       "script": {
         "name": "El mango."
       }
+    },
+    {
+      "id": "kiwi",
+      "kind": "fruit",
+      "name": "Kiwi",
+      "color": "green",
+      "shape": "round",
+      "introOrder": 12,
+      "assets": {
+        "image": "fruits/kiwi",
+        "nameVoice": "fr_kiwi_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_kiwi_nA",
+            "script": "Encuentra el kiwi."
+          },
+          {
+            "type": "B",
+            "voice": "fr_kiwi_nB",
+            "script": "Encuentra el kiwi. Es verde por dentro."
+          }
+        ]
+      },
+      "script": {
+        "name": "El kiwi."
+      }
     }
   ]
 }

@@ -15,9 +15,9 @@ import { catalog } from '@content/index';
 
 const animals: GuessCandidate[] = catalog.animals.map((a) => ({
   id: a.id,
-  soundFamily: a.soundFamily,
+  group: a.soundFamily,
 }));
-const familyOf = new Map(animals.map((a) => [a.id, a.soundFamily]));
+const familyOf = new Map(animals.map((a) => [a.id, a.group]));
 
 describe('rng', () => {
   it('es determinista por semilla y queda en [0, 1)', () => {
@@ -46,7 +46,7 @@ describe('generateGuessRound', () => {
     for (const q of round) expect(q.optionIds).toHaveLength(3);
   });
 
-  it('invariantes en 200 semillas: opciones distintas, una sola correcta, familias sonoras distintas, objetivos únicos', () => {
+  it('invariantes en 200 semillas: opciones distintas, una sola correcta, grupos distintos, objetivos únicos', () => {
     for (const seed of seeds) {
       const round = generateGuessRound(animals, createRng(seed));
       expect(new Set(round.map((q) => q.targetId)).size).toBe(5);
@@ -91,8 +91,8 @@ describe('generateGuessRound', () => {
 
   it('falla de forma explícita si no hay animales o familias suficientes', () => {
     expect(() => generateGuessRound(animals.slice(0, 4), createRng(1))).toThrow(/Se necesitan 5/);
-    const sameFamily = animals.slice(0, 6).map((a) => ({ ...a, soundFamily: 'x' }));
-    expect(() => generateGuessRound(sameFamily, createRng(1))).toThrow(/familias/);
+    const sameFamily = animals.slice(0, 6).map((a) => ({ ...a, group: 'x' }));
+    expect(() => generateGuessRound(sameFamily, createRng(1))).toThrow(/grupos/);
     expect(() => generateGuessRound([...animals, animals[0]!], createRng(1))).toThrow(/duplicado/);
   });
 });

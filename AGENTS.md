@@ -27,7 +27,7 @@ Si el código y un documento discrepan, **para y pregunta**; no decidas en silen
 
 1. **Prohibido** añadir: backend, base de datos remota, autenticación, APIs externas, analítica, telemetría, _crash reporting_ remoto, publicidad, SDKs de terceros, CDNs, fuentes externas, enlaces salientes en el área infantil.
 2. **Prohibido** recoger o almacenar datos personales (nombre, edad, foto, voz, correo, ubicación, identificadores). Marcas de tiempo truncadas a día.
-3. Solo `localStorage` con prefijo `pe:`. Sin cookies, sin IndexedDB para datos de usuario.
+3. Solo `localStorage` con prefijo `pequenos-exploradores:` (clave principal `pequenos-exploradores:save`). Sin cookies, sin IndexedDB para datos de usuario.
 4. Sin mecánicas manipuladoras: rachas, cuentas atrás, pérdidas, recompensas aleatorias, notificaciones, compras.
 5. Sin texto necesario para jugar; sin lenguaje negativo («mal», «error») en voz o UI infantil.
 6. Un reto siempre termina en acierto (con ayuda). Nada castiga.
@@ -91,7 +91,7 @@ Alias de importación: `@/`, `@domain/`, `@state/`, `@infra/`, `@content/`, `@ga
 
 - Dominio y storage: cobertura ≥ 90 %; tests de propiedades para generador de retos e invariantes.
 - Cada requisito con criterio de aceptación debe tener prueba (ver trazabilidad en TEST-PLAN).
-- E2E obligatorios: offline, cero red externa, solo claves `pe:*`.
+- E2E obligatorios: offline, cero red externa, solo claves `pequenos-exploradores:*`.
 - No debilites ni borres tests para que pasen.
 
 ## 10. Flujo de trabajo del agente

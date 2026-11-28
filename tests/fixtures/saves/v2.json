@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "appVersion": "0.1.0",
+  "createdDay": "2026-11-20",
+  "updatedDay": "2026-11-28",
+  "settings": {
+    "masterVolume": 0.5,
+    "animalSounds": true,
+    "narration": true,
+    "music": false
+  },
+  "progress": {
+    "discovered": {
+      "animals": ["dog", "cow"],
+      "fruits": ["apple", "kiwi"]
+    },
+    "levels": {
+      "animals-explore": {
+        "stars": 0,
+        "bestScore": 2,
+        "plays": 1,
+        "completions": 0
+      },
+      "animals-guess": {
+        "stars": 2,
+        "bestScore": 3,
+        "plays": 2,
+        "completions": 2
+      },
+      "animals-memory": {
+        "stars": 3,
+        "bestScore": 100,
+        "plays": 1,
+        "completions": 1
+      },
+      "fruits-explore": {
+        "stars": 1,
+        "bestScore": 4,
+        "plays": 1,
+        "completions": 0
+      },
+      "fruits-guess": {
+        "stars": 0,
+        "bestScore": 0,
+        "plays": 0,
+        "completions": 0
+      },
+      "fruits-memory": {
+        "stars": 1,
+        "bestScore": 50,
+        "plays": 1,
+        "completions": 1
+      }
+    }
+  },
+  "medals": [
+    {
+      "id": "first-discovery",
+      "earnedDay": "2026-11-20"
+    },
+    {
+      "id": "memory-master",
+      "earnedDay": "2026-11-28"
+    }
+  ],
+  "stats": {
+    "roundsPlayed": 2,
+    "exploreSessions": 2,
+    "firstTryCorrect": 5,
+    "wrongAttempts": 4,
+    "memoryGames": 2,
+    "memoryMistakes": 4
+  },
+  "recentSessions": [
+    {
+      "kind": "memory",
+      "day": "2026-11-28",
+      "activity": "animals-memory",
+      "stars": 3,
+      "pairs": 4,
+      "failed": 0
+    },
+    {
+      "kind": "memory",
+      "day": "2026-11-28",
+      "activity": "fruits-memory",
+      "stars": 1,
+      "pairs": 4,
+      "failed": 4
+    }
+  ]
+}

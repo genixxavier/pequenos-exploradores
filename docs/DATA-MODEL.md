@@ -83,63 +83,67 @@ Ubicación: `content/<locale>/*.json`. Validado por Zod en build y en carga.
 
 ## 3. Guardado (`SaveGame`)
 
-### 3.1 Esquema v1
+### 3.1 Esquema v2 (implementado)
+
+> **Enmienda 2026-11-28 (v1 → v2).** Se añade la actividad *Memoria*, se pasa de «logros» a **seis medallas** y se fijan reglas de estrellas separadas por actividad. Es un cambio de forma, así que `schemaVersion` sube a **2** con una migración pura (§4.5) y fixtures. La v1 (2026-11-27) se conserva congelada en `src/domain/save/schemaV1.ts`. Lo omitido respecto al diseño original (cajas de maestría, pegatinas, desbloqueos, minutos de juego) sigue **reservado para v3**. Código: `src/domain/save/schema.ts` (Zod, única fuente de forma; los `default` del esquema son los valores por defecto).
 
 | Campo | Tipo | Regla / valor por defecto |
 |-------|------|---------------------------|
-| `schemaVersion` | `1` | Entero positivo |
+| `schemaVersion` | `2` | Literal |
 | `appVersion` | string | Semver de la app que escribió |
-| `createdDay` | `YYYY-MM-DD` | Día de primera ejecución |
-| `updatedDay` | `YYYY-MM-DD` | Último guardado |
-| `settings.voiceVolume` | 0–1 | 0.8 |
-| `settings.sfxVolume` | 0–1 | 0.6 |
-| `settings.musicVolume` | 0–1 | 0.3 |
-| `settings.reducedMotion` | `"system"\|"on"\|"off"` | `"system"` |
-| `settings.breakReminderMin` | `0\|10\|15\|20` | 15 |
-| `settings.supportSubtitles` | boolean | false |
-| `settings.locale` | string | `"es"` |
-| `progress.items` | `Record<itemId, ItemProgress>` | `{}` |
-| `progress.unlocked.animals` | `string[]` | 4 iniciales |
-| `progress.unlocked.fruits` | `string[]` | 4 iniciales |
-| `progress.modes.animals` | `{ level: 1\|2, roundsCompleted: int }` | `{1,0}` |
-| `progress.modes.fruits` | `{ level: 1\|2, roundsCompleted: int }` | `{1,0}` |
-| `progress.introSeen` | `string[]` | itemIds con mini-introducción vista |
-| `collection.stickers` | `{ id, earnedDay }[]` | `[]` |
-| `stats.roundsPlayed` | int | 0 |
-| `stats.totalPlayMinutes` | int | 0 (agregado, sin granularidad) |
+| `createdDay` / `updatedDay` | `YYYY-MM-DD` | Solo día, nunca hora |
+| `settings.masterVolume` | 0–1 | 0.6 |
+| `settings.animalSounds` / `narration` / `music` | boolean | true / true / false |
+| `progress.discovered.animals` / `.fruits` | `string[]` | Elementos **descubiertos al tocarlos en «explora»**, sin repetidos; `[]` |
+| `progress.levels[<nivel>]` | `{ stars 0..3, bestScore, plays, completions }` | Seis niveles: `animals-`/`fruits-` × `explore`/`guess`/`memory`; todo a 0 |
+| `medals` | `{ id, earnedDay }[]` | Las seis medallas (abajo); sin repetidos; `[]` |
+| `stats` | `{ roundsPlayed, exploreSessions, firstTryCorrect, wrongAttempts, memoryGames, memoryMistakes }` | 0 |
+| `recentSessions` | `Session[]` (**máx. 30**, de más antigua a más reciente) | `[]` |
 
-`ItemProgress`: `{ box: 0..3, seen: int, firstTry: int, assisted: int, lastSeenDay: YYYY-MM-DD }`.
+`Session` (unión por `kind`): `guess` → `{ day, activity, stars, firstTry, wrong, total }`; `explore` → `{ day, activity, stars, discovered, total }`; `memory` → `{ day, activity, stars, pairs, failed }`.
 
-```json
-{
-  "schemaVersion": 1, "appVersion": "1.0.0",
-  "createdDay": "2026-12-20", "updatedDay": "2026-12-21",
-  "settings": { "voiceVolume": 0.8, "sfxVolume": 0.6, "musicVolume": 0.3,
-                "reducedMotion": "system", "breakReminderMin": 15,
-                "supportSubtitles": false, "locale": "es" },
-  "progress": {
-    "items": { "cow": { "box": 2, "seen": 6, "firstTry": 4, "assisted": 0, "lastSeenDay": "2026-12-21" } },
-    "unlocked": { "animals": ["dog","cat","cow","duck"], "fruits": ["apple","banana","orange","strawberry"] },
-    "modes": { "animals": { "level": 1, "roundsCompleted": 3 }, "fruits": { "level": 1, "roundsCompleted": 1 } },
-    "introSeen": ["dog","cat","cow","duck","apple","banana","orange","strawberry"]
-  },
-  "collection": { "stickers": [ { "id": "st_001", "earnedDay": "2026-12-21" } ] },
-  "stats": { "roundsPlayed": 4, "totalPlayMinutes": 14 }
-}
-```
+**`bestScore` por actividad** (siempre el mejor; nunca baja): *adivina* = aciertos a la primera (0–5); *explora* = elementos descubiertos; *memoria* = % de comparaciones acertadas `round(100·parejas/(parejas+fallos))`.
+
+**Reglas de estrellas — separadas por actividad** (`src/domain/rewards/rules.ts`; la decisión C1 «estrellas vs pegatinas» sigue abierta). Terminar siempre da ≥ 1 y nunca hay penalización:
+
+| Actividad | 1 estrella | 2 estrellas | 3 estrellas |
+|-----------|-----------|-------------|-------------|
+| **Adivina** (5 preguntas) | Completar | ≥ 3 de 5 a la primera | 5 de 5 a la primera |
+| **Memoria** (4 parejas) | Completar | ≤ 8 comparaciones fallidas (2·parejas) | ≤ 3 fallidas (parejas − 1) |
+| **Explora** | — | — | Por tercios del mundo descubierto: 1/3 → 1★, 2/3 → 2★, todos → 3★ |
+
+**Estrellas acumuladas** = suma del **mejor** resultado de cada uno de los 6 niveles (máx. 18). Repetir una partida no suma dos veces; mejorar suma solo la diferencia. Las medallas se evalúan sobre el *estado* (no sobre el último evento): son idempotentes, se conceden una vez y no se pierden.
+
+**Seis medallas** (`content/es/rewards.json` da su nombre):
+
+| Id | Nombre | Se gana al… |
+|----|--------|-------------|
+| `first-discovery` | Primer paso | Descubrir cualquier animal o fruta |
+| `animals-explorer` | Amigo de los animales | Descubrir todos los animales |
+| `fruits-explorer` | Amigo de las frutas | Descubrir todas las frutas |
+| `sharp-ears` | Oído de oro | 3★ en «adivina» de animales (5/5) |
+| `fruit-finder` | Ojo de fruta | 3★ en «adivina» de frutas (5/5) |
+| `memory-master` | Gran memoria | 3★ en memoria (animales o frutas) |
+
+**Reservado para v3:** `progress.items` (cajas de maestría), `progress.unlocked`, `progress.modes`, `collection.stickers`, `stats.totalPlayMinutes`, volúmenes por canal, `reducedMotion`, `breakReminderMin`, `supportSubtitles`, `locale`.
+
+El ejemplo completo está en `tests/fixtures/saves/v2.json` (y los de v1 en `v1.json` y `v1-old-rules.json`).
+
+**No se guarda nunca:** medios, estados de animación o de sesión, datos personales, horas. Un test lo comprueba.
 
 ## 4. Persistencia versionada
 
 ### 4.1 Claves de `localStorage`
 
+> **Enmienda 2026-11-27:** por indicación del propietario, el prefijo pasa de `pe:` a **`pequenos-exploradores:`** (`pe:meta` se elimina: la versión ya va en el sobre).
+
 | Clave | Contenido |
 |-------|-----------|
-| `pe:save` | Sobre (*envelope*) con el guardado actual |
-| `pe:save:backup` | Último guardado válido anterior (rotación) |
-| `pe:save:corrupt` | Último dato irrecuperable aislado para diagnóstico del adulto (se purga al borrar datos) |
-| `pe:meta` | `{ "schemaVersion": n }` lectura rápida |
+| `pequenos-exploradores:save` | Sobre (*envelope*) con el guardado actual |
+| `pequenos-exploradores:save:backup` | Último guardado válido anterior (rotación) |
+| `pequenos-exploradores:save:corrupt` | Último dato irrecuperable aislado para diagnóstico del adulto (acotado a 64 KB; se purga al reiniciar) |
 
-Prefijo `pe:` exclusivo (RNF-022). Sin cookies ni `sessionStorage`/IndexedDB para datos.
+Prefijo exclusivo (RNF-022). Sin cookies ni `sessionStorage`/IndexedDB. Solo `src/infra/storage` toca `localStorage` (un test lo comprueba).
 
 ### 4.2 Sobre (*envelope*)
 ```json
@@ -151,7 +155,7 @@ Prefijo `pe:` exclusivo (RNF-022). Sin cookies ni `sessionStorage`/IndexedDB par
 
 ```mermaid
 flowchart TD
-    A[Leer pe:save] --> B{¿Existe?}
+    A[Leer pequenos-exploradores:save] --> B{¿Existe?}
     B -- No --> N[Crear SaveGame por defecto]
     B -- Sí --> C[JSON.parse]
     C -- Falla --> R[Probar backup]
@@ -163,7 +167,7 @@ flowchart TD
     F -- No --> R
     R --> G{Backup válido?}
     G -- Sí --> OK
-    G -- No --> Q[Aislar en pe:save:corrupt<br/>crear por defecto<br/>aviso adultos]
+    G -- No --> Q[Aislar en pequenos-exploradores:save:corrupt<br/>crear por defecto<br/>aviso adultos]
     N --> OK
     Q --> OK
 ```
@@ -171,11 +175,11 @@ flowchart TD
 ### 4.4 Algoritmo de guardado
 1. Construir `SaveGame` desde los stores (`settings`, `progress`, `collection`, `stats`).
 2. Validar con Zod (si falla: no escribir, conservar último bueno, registrar error local).
-3. Si hay `pe:save` válido → copiarlo a `pe:save:backup`.
-4. Escribir `pe:save` y `pe:meta`.
+3. Si hay `pequenos-exploradores:save` válido → copiarlo a `…:save:backup`.
+4. Escribir `pequenos-exploradores:save`.
 5. Capturar `QuotaExceededError`/`SecurityError` → modo memoria + aviso a adultos.
 
-Disparadores: *debounce* 500 ms tras cambios, *flush* inmediato en `visibilitychange` (hidden) y `pagehide`, y tras cerrar ronda.
+Disparadores (implementados): *debounce* 500 ms tras cambios de configuración y descubrimientos, guardado **inmediato** al terminar una partida o al salir de «explora» tras tocar algo, y *flush* en `visibilitychange` (hidden) y `pagehide`. El reinicio escribe un guardado limpio y **borra backup y dato aislado** para que el progreso no reaparezca.
 
 ### 4.5 Migraciones
 
@@ -188,8 +192,11 @@ Disparadores: *debounce* 500 ms tras cambios, *flush* inmediato en `visibilitych
 
 | Versión | Cambio | Estado |
 |---------|--------|--------|
-| 1 | Esquema inicial | Diseño |
-| 2+ | Reservado (p. ej. nuevas zonas, nivel 3 de frutas) | — |
+| 1 | Esquema inicial (congelado en `schemaV1.ts`) | Histórico |
+| 2 | Memoria, seis medallas (`achievements` → `medals`), reglas de estrellas por actividad | **Actual** |
+| 3+ | Reservado (maestría, desbloqueos, pegatinas, nuevas zonas) | — |
+
+**Migración v1 → v2** (`src/domain/save/migrations.ts`, pura): renombra `achievements` → `medals`; añade los niveles de memoria y `memoryGames`/`memoryMistakes` a 0; **recalcula las estrellas de «adivina»** desde el mejor resultado con la regla nueva (3★ solo con 5/5; por eso un 4/5 que valía 3★ pasa a 2★) y las de las sesiones guardadas; conserva descubiertos, partidas, mejores resultados, medallas y ajustes. Tras migrar se reescribe el guardado en v2 y el sobre v1 queda como *backup*.
 
 ### 4.6 Exportar / importar
 - Exporta un archivo `pequenos-exploradores-AAAA-MM-DD.json` con el sobre completo. Se genera localmente (`Blob`), sin red.
@@ -197,7 +204,7 @@ Disparadores: *debounce* 500 ms tras cambios, *flush* inmediato en `visibilitych
 - El archivo no contiene datos personales (ver §1).
 
 ### 4.7 Borrado
-«Borrar todo» elimina todas las claves `pe:*` y reinicia stores. Requiere puerta de adultos + doble confirmación.
+«Reiniciar progreso» (implementado) borra progreso, logros, estadísticas y sesiones, **conserva la configuración** y pide una confirmación explícita (pendiente: puerta de adultos RF-040 y el «Borrar todo» que elimina también la configuración y todas las claves).
 
 ## 5. Datos de sesión (no persistidos)
 

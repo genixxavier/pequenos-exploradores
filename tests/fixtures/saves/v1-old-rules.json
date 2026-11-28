@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.1.0",
+  "createdDay": "2026-11-20",
+  "updatedDay": "2026-11-27",
+  "settings": {
+    "masterVolume": 0.4,
+    "animalSounds": true,
+    "narration": false,
+    "music": false
+  },
+  "progress": {
+    "discovered": {
+      "animals": ["dog", "cow"],
+      "fruits": ["apple"]
+    },
+    "levels": {
+      "animals-explore": {
+        "stars": 0,
+        "bestScore": 2,
+        "plays": 1,
+        "completions": 0
+      },
+      "animals-guess": {
+        "stars": 3,
+        "bestScore": 4,
+        "plays": 3,
+        "completions": 3
+      },
+      "fruits-explore": {
+        "stars": 1,
+        "bestScore": 5,
+        "plays": 2,
+        "completions": 0
+      },
+      "fruits-guess": {
+        "stars": 2,
+        "bestScore": 2,
+        "plays": 1,
+        "completions": 1
+      }
+    }
+  },
+  "achievements": [
+    {
+      "id": "first-discovery",
+      "earnedDay": "2026-11-20"
+    }
+  ],
+  "stats": {
+    "roundsPlayed": 2,
+    "exploreSessions": 2,
+    "firstTryCorrect": 8,
+    "wrongAttempts": 3
+  },
+  "recentSessions": [
+    {
+      "kind": "guess",
+      "day": "2026-11-25",
+      "activity": "animals-guess",
+      "stars": 3,
+      "firstTry": 4,
+      "wrong": 1,
+      "total": 5
+    },
+    {
+      "kind": "guess",
+      "day": "2026-11-26",
+      "activity": "fruits-guess",
+      "stars": 2,
+      "firstTry": 2,
+      "wrong": 4,
+      "total": 5
+    },
+    {
+      "kind": "explore",
+      "day": "2026-11-26",
+      "activity": "fruits-explore",
+      "stars": 1,
+      "discovered": 5,
+      "total": 12
+    }
+  ]
+}

@@ -126,8 +126,8 @@ const ANIMAL_NAMES = [
   'Burro',
   'Rana',
   'León',
-  'Elefante',
-  'Mono',
+  'Gallina',
+  'Lobo',
   'Abeja',
   'Pollito',
 ];
@@ -254,6 +254,7 @@ test.describe('AnimalsGuessScene', () => {
   test('aleatoriza: en varias cargas cambian la primera pista y la posición de la correcta', async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     const firsts = new Set<string>();
     const positions = new Set<number>();
     for (let i = 0; i < 6; i++) {

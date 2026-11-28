@@ -14,9 +14,9 @@ describe('runPreload', () => {
 
     const report = await runPreload({ audio: h.audio, bus });
     expect(report.loaded.sort()).toEqual(['an_cow_onoma', 'an_dog_onoma']);
-    expect(log[0]).toBe('start:63');
-    expect(log).toHaveLength(1 + 63 + 1);
-    expect(log.at(-1)).toBe('complete:2:61');
+    expect(log[0]).toBe('start:70');
+    expect(log).toHaveLength(1 + 70 + 1);
+    expect(log.at(-1)).toBe('complete:2:68');
   });
 
   it('puede precargar un subconjunto', async () => {

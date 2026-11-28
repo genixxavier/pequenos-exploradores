@@ -15,10 +15,28 @@ export const ANIMAL_GLYPH: Readonly<Record<string, string>> = {
   donkey: '🫏',
   frog: '🐸',
   lion: '🦁',
-  elephant: '🐘',
-  monkey: '🐵',
+  hen: '🐔',
+  wolf: '🐺',
   bee: '🐝',
   chick: '🐥',
 };
 
 export const glyphOf = (id: string): string => ANIMAL_GLYPH[id] ?? '❔';
+
+/** Arte PROVISIONAL de las frutas (emoji), un glifo distinto por fruta. */
+export const FRUIT_GLYPH: Readonly<Record<string, string>> = {
+  apple: '🍎',
+  banana: '🍌',
+  orange: '🍊',
+  strawberry: '🍓',
+  grapes: '🍇',
+  watermelon: '🍉',
+  pear: '🍐',
+  pineapple: '🍍',
+  lemon: '🍋',
+  cherry: '🍒',
+  mango: '🥭',
+  kiwi: '🥝',
+};
+
+export const fruitGlyphOf = (id: string): string => FRUIT_GLYPH[id] ?? '❔';

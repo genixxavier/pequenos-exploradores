@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { MEDAL_IDS } from '@domain/save/schema';
 
 /**
  * Esquemas del catálogo de contenido (DATA-MODEL §2). Todo JSON se valida en la frontera:
@@ -22,11 +23,11 @@ export const SOUND_FAMILIES = [
   'croak',
   'roar',
   'buzz',
-  'trumpet',
-  'chatter',
+  'cluck',
+  'howl',
   'chirp',
 ] as const;
-export const HABITATS = ['farm', 'jungle', 'sea'] as const;
+export const HABITATS = ['farm', 'jungle', 'forest', 'sea'] as const;
 export const FRUIT_COLORS = ['red', 'yellow', 'orange', 'green', 'purple'] as const;
 export const FRUIT_SHAPES = [
   'round',
@@ -85,9 +86,25 @@ const fileOf = <T extends z.ZodType>(item: T) =>
     items: z.array(item).min(4, 'se necesitan al menos 4 elementos (conjunto inicial)'),
   });
 
+const medalId = z.enum(MEDAL_IDS);
+
+/** Medallas (nombre visible) y felicitaciones grabadas de voz general (ASSET-MANIFEST §6.1). */
+export const RewardsFileSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  locale: z.literal('es'),
+  medals: z.array(z.strictObject({ id: medalId, name: text.max(40), description: text.max(120) })),
+  praise: z.array(
+    z.strictObject({
+      key: z.string().regex(/^vo_praise_\d{2}$/, 'clave vo_praise_NN'),
+      script: text,
+    }),
+  ),
+});
+
 export const AnimalsFileSchema = fileOf(AnimalSchema);
 export const FruitsFileSchema = fileOf(FruitSchema);
 
+export type RewardsFile = z.infer<typeof RewardsFileSchema>;
 export type Animal = z.infer<typeof AnimalSchema>;
 export type Fruit = z.infer<typeof FruitSchema>;
 export type Narration = z.infer<typeof NarrationSchema>;
@@ -126,7 +143,11 @@ function checkSet(items: readonly Keyed[], label: string, ctx: z.core.$Refinemen
 const animalKeys = (a: Animal) => ({ sound: `an_${a.id}_onoma`, nameVoice: `an_${a.id}_name` });
 
 export const CatalogSchema = z
-  .strictObject({ animals: AnimalsFileSchema, fruits: FruitsFileSchema })
+  .strictObject({
+    animals: AnimalsFileSchema,
+    fruits: FruitsFileSchema,
+    rewards: RewardsFileSchema,
+  })
   .superRefine((cat, ctx) => {
     checkSet(cat.animals.items, 'animales', ctx);
     checkSet(cat.fruits.items, 'frutas', ctx);
@@ -197,6 +218,20 @@ export const CatalogSchema = z
         }
         addKey(n.voice, [...base, 'narrations', j, 'voice']);
       });
+    });
+
+    // Exactamente las seis medallas, una vez cada una, y felicitaciones sin claves repetidas.
+    const medalIds = cat.rewards.medals.map((m) => m.id);
+    if (new Set(medalIds).size !== MEDAL_IDS.length || medalIds.length !== MEDAL_IDS.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `rewards.medals debe definir exactamente las ${MEDAL_IDS.length} medallas, una vez cada una`,
+        path: ['rewards', 'medals'],
+        input: medalIds,
+      });
+    }
+    cat.rewards.praise.forEach((p, i) => {
+      addKey(p.key, ['rewards', 'praise', i, 'key']);
     });
 
     // Distractores suficientes para el nivel 1 de animales: ≥ 3 familias sonoras distintas.

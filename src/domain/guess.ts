@@ -1,9 +1,10 @@
 import { shuffle, type Rng } from './rng';
 
-/** Lo mínimo que el dominio necesita saber de un animal. */
+/** Lo mínimo que el dominio necesita saber de un elemento (animal o fruta). */
 export interface GuessCandidate {
   id: string;
-  soundFamily: string;
+  /** Grupo de «parecido»: sonido (animales) o color (frutas). Las opciones de una pregunta son de grupos distintos. */
+  group: string;
 }
 
 export interface GuessQuestion {
@@ -21,8 +22,8 @@ export const DEFAULT_GUESS_CONFIG: GuessConfig = { questions: 5, options: 3 };
 
 /**
  * Genera una partida: preguntas con objetivos distintos entre sí y en orden aleatorio, y por
- * pregunta `options` animales distintos de familias sonoras distintas (una única respuesta
- * correcta posible: ningún distractor suena como el objetivo).
+ * pregunta `options` elementos distintos de grupos distintos (una única respuesta
+ * correcta posible: ningún distractor se parece al objetivo).
  */
 export function generateGuessRound(
   candidates: readonly GuessCandidate[],
@@ -33,18 +34,18 @@ export function generateGuessRound(
   const ids = new Set(candidates.map((c) => c.id));
   if (ids.size !== candidates.length) throw new Error('Candidatos con id duplicado');
   if (candidates.length < questions)
-    throw new Error(`Se necesitan ${questions} animales y hay ${candidates.length}`);
-  if (new Set(candidates.map((c) => c.soundFamily)).size < options)
-    throw new Error(`Se necesitan al menos ${options} familias sonoras distintas`);
+    throw new Error(`Se necesitan ${questions} elementos y hay ${candidates.length}`);
+  if (new Set(candidates.map((c) => c.group)).size < options)
+    throw new Error(`Se necesitan al menos ${options} grupos distintos`);
 
   const targets = shuffle(candidates, rng).slice(0, questions);
   return targets.map((target) => {
     const distractors: GuessCandidate[] = [];
-    const families = new Set([target.soundFamily]);
+    const families = new Set([target.group]);
     for (const c of shuffle(candidates, rng)) {
       if (distractors.length === options - 1) break;
-      if (c.id === target.id || families.has(c.soundFamily)) continue;
-      families.add(c.soundFamily);
+      if (c.id === target.id || families.has(c.group)) continue;
+      families.add(c.group);
       distractors.push(c);
     }
     return {

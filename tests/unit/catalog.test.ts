@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import animalsJson from '@data/es/animals.json';
 import fruitsJson from '@data/es/fruits.json';
+import rewardsJson from '@data/es/rewards.json';
 import {
   audioUrl,
   buildAudioManifest,
@@ -15,14 +16,15 @@ const clone = <T>(v: T): T => structuredClone(v);
 const raw = () => ({
   animals: clone(animalsJson) as Record<string, unknown>,
   fruits: clone(fruitsJson) as Record<string, unknown>,
+  rewards: clone(rewardsJson) as Record<string, unknown>,
 });
 type Items = Record<string, unknown>[];
 const items = (r: ReturnType<typeof raw>, k: 'animals' | 'fruits') => r[k].items as Items;
 
 describe('catálogo empaquetado', () => {
-  it('es válido: 15 animales y 11 frutas, en orden de introducción', () => {
+  it('es válido: 15 animales y 12 frutas, en orden de introducción', () => {
     expect(catalog.animals).toHaveLength(15);
-    expect(catalog.fruits).toHaveLength(11);
+    expect(catalog.fruits).toHaveLength(12);
     expect(catalog.animals.map((a) => a.introOrder)).toEqual(
       Array.from({ length: 15 }, (_, i) => i + 1),
     );
@@ -143,7 +145,9 @@ describe('validación con Zod (rechaza datos inválidos)', () => {
 
   it('no lanza con basura arbitraria: devuelve CatalogError', () => {
     for (const junk of [null, 42, 'x', [], { animals: 1, fruits: 2 }]) {
-      expect(() => parseCatalog({ animals: junk, fruits: junk })).toThrow(CatalogError);
+      expect(() => parseCatalog({ animals: junk, fruits: junk, rewards: junk })).toThrow(
+        CatalogError,
+      );
     }
   });
 });
@@ -153,8 +157,8 @@ const i2 = (a: Record<string, unknown>) => (a.soundFamily === 'bark' ? 'bark' : 
 describe('manifiesto de audio y guiones', () => {
   const manifest = buildAudioManifest(catalog, '/');
 
-  it('declara 63 MP3 (15×2 animales + 11×3 frutas) con claves únicas', () => {
-    expect(manifest).toHaveLength(15 * 2 + 11 * 3);
+  it('declara 70 MP3 (15×2 animales + 12×3 frutas + 4 felicitaciones) con claves únicas', () => {
+    expect(manifest).toHaveLength(15 * 2 + 12 * 3 + 4);
     expect(new Set(manifest.map((m) => m.key)).size).toBe(manifest.length);
   });
 
@@ -162,16 +166,18 @@ describe('manifiesto de audio y guiones', () => {
     const ono = manifest.filter((m) => m.category === 'onomatopoeia');
     expect(ono).toHaveLength(15);
     expect(ono.every((m) => m.channel === 'voice' && m.key.endsWith('_onoma'))).toBe(true);
-    expect(manifest.filter((m) => m.category === 'narration')).toHaveLength(48);
+    expect(manifest.filter((m) => m.category === 'narration')).toHaveLength(55);
   });
 
   it('todas las URL son MP3 locales (mismo origen), con carpeta por tipo', () => {
     for (const m of manifest) {
-      expect(m.url).toMatch(/^\/assets\/audio\/(animals|fruits)\/[a-z0-9_-]+\.mp3$/i);
+      expect(m.url).toMatch(
+        /^\/assets\/audio\/(animals(\/onomatopoeia)?|fruits|voice)\/[a-z0-9_-]+\.mp3$/i,
+      );
       expect(m.url).not.toMatch(/^https?:/);
     }
     expect(manifest.find((m) => m.key === 'an_cow_onoma')?.url).toBe(
-      '/assets/audio/animals/an_cow_onoma.mp3',
+      '/assets/audio/animals/onomatopoeia/cow.mp3',
     );
     expect(manifest.find((m) => m.key === 'fr_apple_nA')?.url).toBe(
       '/assets/audio/fruits/fr_apple_nA.mp3',
@@ -179,8 +185,10 @@ describe('manifiesto de audio y guiones', () => {
   });
 
   it('respeta una base de despliegue con o sin barra final', () => {
-    expect(audioUrl('an_dog_onoma', '/app')).toBe('/app/assets/audio/animals/an_dog_onoma.mp3');
-    expect(audioUrl('an_dog_onoma', '/app/')).toBe('/app/assets/audio/animals/an_dog_onoma.mp3');
+    expect(audioUrl('an_dog_onoma', '/app')).toBe('/app/assets/audio/animals/onomatopoeia/dog.mp3');
+    expect(audioUrl('an_dog_onoma', '/app/')).toBe(
+      '/app/assets/audio/animals/onomatopoeia/dog.mp3',
+    );
   });
 
   it('cada clave tiene su guion de grabación', () => {

@@ -19,17 +19,25 @@ const animals = (
   }
 ).items;
 
-/** Claves con fixture: todas las onomatopeyas y nombres de animal, y las frutas de las maquetas. */
+const fruits = (
+  JSON.parse(readFileSync(resolve(process.cwd(), 'content/es/fruits.json'), 'utf8')) as {
+    items: { id: string }[];
+  }
+).items;
+
+const praise = (
+  JSON.parse(readFileSync(resolve(process.cwd(), 'content/es/rewards.json'), 'utf8')) as {
+    praise: { key: string }[];
+  }
+).praise;
+
+/** Claves con fixture: nombres, onomatopeyas y narraciones A, para que los E2E sean deterministas. */
 const KEYS = [
   ...animals.map((a) => `an_${a.id}_onoma`),
   ...animals.map((a) => `an_${a.id}_name`),
-  'fr_apple_name',
-  'fr_banana_name',
-  'fr_mango_name',
-  'fr_pineapple_name',
-  'fr_watermelon_name',
-  'fr_orange_name',
-  'fr_apple_nA',
+  ...fruits.map((f) => `fr_${f.id}_name`),
+  ...fruits.map((f) => `fr_${f.id}_nA`),
+  ...praise.map((p) => p.key),
 ];
 
 export interface FixtureItem {
@@ -69,7 +77,7 @@ function encode(freq: number, durationMs: number): Buffer {
 }
 
 KEYS.forEach((key, i) => {
-  // Rejilla 10 duraciones × 5 frecuencias: dos fixtures cualesquiera difieren en duración
+  // Rejilla 10 duraciones × 8 frecuencias: dos fixtures cualesquiera difieren en duración
   // (≥ 120 ms) o en frecuencia (≥ 16 %), de modo que la huella identifica la clave sin ambigüedad.
   const durationMs = 480 + 120 * (i % 10);
   const freqHz = Math.round(300 * 1.25 ** Math.floor(i / 10));

@@ -8,6 +8,7 @@ import {
   type ExploreView,
 } from '@game/activities/ExploreController';
 import { GuessController, type GuessView } from '@game/activities/GuessController';
+import { animalItems } from '@game/activities/content';
 import { createAudioHarness } from '../helpers/audioHarness';
 
 const ALL_ONOMA = catalog.animals.map((a) => a.assets.sound);
@@ -40,7 +41,7 @@ describe('ExploreController', () => {
     const bus = createEventBus();
     const v = view();
     const c = new ExploreController({
-      animals: catalog.animals,
+      items: animalItems(catalog),
       audio: h.audio,
       bus,
       view: v,
@@ -56,10 +57,10 @@ describe('ExploreController', () => {
       await c.tap(id);
       expect(backend.started).toHaveLength(1);
       expect(backend.labelOf(0)).toBe(`an_${id}_onoma`);
-      expect(net.calls).toContain(`/assets/audio/animals/an_${id}_onoma.mp3`);
+      expect(net.calls).toContain(`/assets/audio/animals/onomatopoeia/${id}.mp3`);
       expect(v.calls[0]).toBe(`bounce:${id}`);
       expect(v.calls).toContain(`playing:${id}:true`);
-      expect(log[0]).toEqual({ name: 'explore:tap', payload: { animalId: id, audio: 'played' } });
+      expect(log[0]).toEqual({ name: 'explore:tap', payload: { itemId: id, audio: 'played' } });
     },
   );
 
@@ -100,7 +101,7 @@ describe('ExploreController', () => {
     await c.tap('lion');
     expect(backend.started).toHaveLength(0);
     expect(v.calls).toContain('missing:lion');
-    expect(log[0]?.payload).toEqual({ animalId: 'lion', audio: 'missing' });
+    expect(log[0]?.payload).toEqual({ itemId: 'lion', audio: 'missing' });
   });
 
   it('ignora animales desconocidos y no hace nada tras dispose', async () => {
@@ -136,7 +137,7 @@ describe('GuessController', () => {
     };
     let t = 0;
     const c = new GuessController({
-      animals: catalog.animals,
+      items: animalItems(catalog),
       audio: h.audio,
       bus,
       view: v,

@@ -1,11 +1,7 @@
 import { useParams } from 'react-router';
+import { useSaveStore } from '@state/saveStore';
 import { LevelNode, PlaceholderArt, ScreenHeader, SpeakerIcon, Stage } from '@ui/components';
-import {
-  PLACEHOLDER_ANIMALS,
-  PLACEHOLDER_FRUITS,
-  PLACEHOLDER_PUZZLE,
-  PLACEHOLDER_STARS,
-} from '@ui/placeholders';
+import { PLACEHOLDER_ANIMALS, PLACEHOLDER_FRUITS, PLACEHOLDER_PUZZLE } from '@ui/placeholders';
 import { NotFoundScreen } from './NotFoundScreen';
 
 const worlds = {
@@ -32,10 +28,11 @@ function Connector() {
 
 /**
  * Selección de actividad. Los tres niveles son SIEMPRE accesibles (sin bloqueos, vista 03).
- * Las estrellas son datos de ejemplo hasta que exista el progreso real.
+ * Las estrellas son las mejores obtenidas, leídas del guardado .
  */
 export function LevelSelectionScreen() {
   const { world } = useParams();
+  const levels = useSaveStore((s) => s.save.progress.levels);
   if (world !== 'animals' && world !== 'fruits') return <NotFoundScreen />;
   const cfg = worlds[world];
 
@@ -48,7 +45,7 @@ export function LevelSelectionScreen() {
             to={`/play/${cfg.prefix}-explore`}
             levelLabel="Nivel 1"
             name="Explora"
-            stars={PLACEHOLDER_STARS.explore}
+            stars={levels[`${cfg.prefix}-explore`].stars}
             tone="nature"
             icon={<PlaceholderArt glyph={cfg.glyph} size={96} hideTag />}
           />
@@ -57,26 +54,20 @@ export function LevelSelectionScreen() {
             to={`/play/${cfg.prefix}-guess`}
             levelLabel="Nivel 2"
             name="Adivina"
-            stars={PLACEHOLDER_STARS.guess}
+            stars={levels[`${cfg.prefix}-guess`].stars}
             tone="sound"
             icon={<SpeakerIcon />}
           />
           <Connector />
           <LevelNode
-            to="/play/memory"
+            to={`/play/${cfg.prefix}-memory`}
             levelLabel="Nivel 3"
             name="Memoria"
-            stars={PLACEHOLDER_STARS.memory}
+            stars={levels[`${cfg.prefix}-memory`].stars}
             tone="reward"
             icon={<PlaceholderArt glyph={PLACEHOLDER_PUZZLE.glyph} size={96} hideTag />}
           />
         </div>
-        <p
-          data-placeholder="true"
-          className="text-deep-nature pb-4 text-center font-sans text-[18px] font-bold uppercase"
-        >
-          Estrellas de ejemplo · el progreso real aún no existe
-        </p>
       </main>
     </Stage>
   );

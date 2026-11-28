@@ -1,5 +1,4 @@
 import type * as Phaser from 'phaser';
-import { glyphOf } from '@shared/placeholderArt';
 import { palette } from '@shared/tokens';
 
 export const hex = (color: string): number => Number.parseInt(color.slice(1), 16);
@@ -13,7 +12,9 @@ export interface CardOptions {
   y: number;
   width: number;
   height: number;
-  /** Nombre bajo el animal (solo en «Conoce a los animales»). */
+  /** Arte provisional (emoji). */
+  glyph: string;
+  /** Nombre bajo la tarjeta (solo en «explora»). */
   label?: string;
   border: string;
   reducedMotion: boolean;
@@ -49,7 +50,7 @@ export class CardSprite {
 
     const labelH = o.label ? h * 0.22 : 0;
     const glyph = scene.add
-      .text(0, -labelH / 2, glyphOf(o.id), {
+      .text(0, -labelH / 2, o.glyph, {
         fontFamily: EMOJI_FONT,
         fontSize: `${Math.round((h - labelH) * 0.62)}px`,
       })

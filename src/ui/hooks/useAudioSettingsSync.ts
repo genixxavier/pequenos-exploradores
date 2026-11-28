@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
-import { useSettingsStore } from '@state/settingsStore';
+import { useSaveStore } from '@state/saveStore';
 import { useAudio } from '@ui/audio/AudioProvider';
 
 /** Aplica los ajustes de Configuración al AudioManager (categorías y volumen maestro). */
 export function useAudioSettingsSync(): void {
   const audio = useAudio();
-  const animalSounds = useSettingsStore((s) => s.animalSounds);
-  const narration = useSettingsStore((s) => s.narration);
-  const music = useSettingsStore((s) => s.music);
-  const volume = useSettingsStore((s) => s.volume);
+  const animalSounds = useSaveStore((s) => s.save.settings.animalSounds);
+  const narration = useSaveStore((s) => s.save.settings.narration);
+  const music = useSaveStore((s) => s.save.settings.music);
+  const volume = useSaveStore((s) => s.save.settings.masterVolume);
 
   useEffect(() => {
     audio.setCategoryEnabled('onomatopoeia', animalSounds);

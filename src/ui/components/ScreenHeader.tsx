@@ -12,6 +12,8 @@ export interface ScreenHeaderProps {
   titleClass?: string;
   /** Contenido a la derecha (p. ej. contador de estrellas). */
   end?: ReactNode;
+  /** Reserva alto para el botón «Volver»: necesario cuando debajo hay un lienzo que lo taparía. */
+  tall?: boolean;
 }
 
 /** Cabecera común: atrás a la izquierda, título centrado (un único h1) y subtítulo breve. */
@@ -21,9 +23,15 @@ export function ScreenHeader({
   backTo,
   titleClass = 'text-deep-nature',
   end,
+  tall = false,
 }: ScreenHeaderProps) {
   return (
-    <header className="relative flex w-full flex-col items-center px-[170px] pt-8 portrait:px-[150px]">
+    <header
+      className={cx(
+        'relative flex w-full flex-col items-center px-[170px] pt-8 portrait:px-[150px]',
+        tall && 'min-h-[152px]',
+      )}
+    >
       {backTo && (
         <div className="absolute top-8 left-8">
           <IconButtonLink to={backTo} label="Volver">

@@ -1,4 +1,3 @@
-import type { Animal } from '@content/schema';
 import {
   DEFAULT_GUESS_CONFIG,
   answer,
@@ -16,6 +15,7 @@ import type { PlayResult } from '@infra/audio/types';
 import { AUDIO_PRIORITY } from '@shared/audio';
 import type { GameEventBus } from '../EventBus';
 import { TAP_LOCK_MS } from './ExploreController';
+import type { ActivityItem } from './content';
 import { isAborted, wait } from './scheduler';
 
 export interface GuessView {
@@ -35,7 +35,7 @@ export interface GuessView {
 }
 
 export interface GuessDeps {
-  animals: readonly Animal[];
+  items: readonly ActivityItem[];
   audio: AudioManager;
   bus: GameEventBus;
   view: GuessView;
@@ -52,8 +52,9 @@ const DEFAULT_SETTLE_MS = 700;
 const AUDIO_GRACE_MS = 1500;
 
 /**
- * Lógica de «¿Quién hace ese sonido?». La pista es SOLO la onomatopeya grabada: nunca se
- * muestra ni se dice el nombre antes de acertar. Sin temporizadores obligatorios ni penalizaciones:
+ * Lógica común de «adivina» (animales y frutas): el contenido llega como `ActivityItem`. En
+ * animales la pista es SOLO la onomatopeya grabada y el nombre no se muestra ni se dice antes de
+ * acertar; en frutas es la narración grabada «Encuentra el …». Sin temporizadores obligatorios ni penalizaciones:
  * un reto termina siempre en acierto.
  */
 export class GuessController {
@@ -78,7 +79,13 @@ export class GuessController {
   }
 
   private newSession(): GuessSession {
-    return startSession(generateGuessRound(this.deps.animals, this.deps.rng, this.config));
+    return startSession(
+      generateGuessRound(
+        this.deps.items.map((i) => ({ id: i.id, group: i.group })),
+        this.deps.rng,
+        this.config,
+      ),
+    );
   }
 
   get summary() {
@@ -157,10 +164,10 @@ export class GuessController {
     void this.playPrompt(q.targetId);
   }
 
-  private async playPrompt(animalId: string): Promise<void> {
-    const animal = this.deps.animals.find((a) => a.id === animalId);
-    if (!animal) return;
-    const result = await this.deps.audio.play(animal.assets.sound, {
+  private async playPrompt(itemId: string): Promise<void> {
+    const item = this.deps.items.find((a) => a.id === itemId);
+    if (!item) return;
+    const result = await this.deps.audio.play(item.promptKey, {
       priority: AUDIO_PRIORITY.high,
     });
     if (this.isDead() || result.status !== 'played') return;
@@ -174,11 +181,11 @@ export class GuessController {
     const { view, bus, audio } = this.deps;
     const signal = this.abort.signal;
     view.celebrate(targetId);
-    const animal = this.deps.animals.find((a) => a.id === targetId);
+    const item = this.deps.items.find((a) => a.id === targetId);
 
-    // «¡Es la vaca! ¡Muuu!»: onomatopeya y después el nombre, ambos grabados.
-    if (animal) {
-      for (const key of [animal.assets.sound, animal.assets.nameVoice]) {
+    // Feedback positivo con grabaciones existentes (animales: onomatopeya y nombre; frutas: nombre).
+    if (item) {
+      for (const key of item.rewardKeys) {
         const result = await audio.play(key, { priority: AUDIO_PRIORITY.high });
         if (isAborted(signal)) return;
         await this.untilDone(result, signal);

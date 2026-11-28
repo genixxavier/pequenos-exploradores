@@ -190,37 +190,37 @@
       }
     },
     {
-      "id": "elephant",
+      "id": "hen",
       "kind": "animal",
-      "name": "Elefante",
-      "soundFamily": "trumpet",
-      "habitat": "jungle",
+      "name": "Gallina",
+      "soundFamily": "cluck",
+      "habitat": "farm",
       "introOrder": 12,
       "assets": {
-        "image": "animals/elephant",
-        "sound": "an_elephant_onoma",
-        "nameVoice": "an_elephant_name"
+        "image": "animals/hen",
+        "sound": "an_hen_onoma",
+        "nameVoice": "an_hen_name"
       },
       "script": {
-        "sound": "¡Pruuu!",
-        "name": "El elefante."
+        "sound": "¡Coc coc coc!",
+        "name": "La gallina."
       }
     },
     {
-      "id": "monkey",
+      "id": "wolf",
       "kind": "animal",
-      "name": "Mono",
-      "soundFamily": "chatter",
-      "habitat": "jungle",
+      "name": "Lobo",
+      "soundFamily": "howl",
+      "habitat": "forest",
       "introOrder": 13,
       "assets": {
-        "image": "animals/monkey",
-        "sound": "an_monkey_onoma",
-        "nameVoice": "an_monkey_name"
+        "image": "animals/wolf",
+        "sound": "an_wolf_onoma",
+        "nameVoice": "an_wolf_name"
       },
       "script": {
-        "sound": "¡Uh uh ah ah!",
-        "name": "El mono."
+        "sound": "¡Auuu!",
+        "name": "El lobo."
       }
     },
     {

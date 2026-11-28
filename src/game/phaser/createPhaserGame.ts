@@ -5,6 +5,10 @@ import type { GameServices } from '../services';
 import { BootScene } from './scenes/BootScene';
 import { AnimalsExploreScene } from './scenes/AnimalsExploreScene';
 import { AnimalsGuessScene } from './scenes/AnimalsGuessScene';
+import { FruitsExploreScene } from './scenes/FruitsExploreScene';
+import { FruitsGuessScene } from './scenes/FruitsGuessScene';
+import { AnimalsMemoryScene } from './scenes/AnimalsMemoryScene';
+import { FruitsMemoryScene } from './scenes/FruitsMemoryScene';
 import { MainScene } from './scenes/MainScene';
 import { PreloadScene } from './scenes/PreloadScene';
 
@@ -42,6 +46,10 @@ export function createPhaserGame(
       new MainScene(services),
       new AnimalsExploreScene(services),
       new AnimalsGuessScene(services),
+      new FruitsExploreScene(services),
+      new FruitsGuessScene(services),
+      new AnimalsMemoryScene(services),
+      new FruitsMemoryScene(services),
     ],
   });
 
@@ -52,8 +60,9 @@ export function createPhaserGame(
     },
     destroy: () =>
       new Promise<void>((resolve) => {
-        // Los sonidos que lanzó esta sesión no deben sobrevivir al motor.
-        services.audio.stopAll(0);
+        // OJO: el audio NO se corta aquí. La destrucción es asíncrona y para entonces la pantalla
+        // siguiente (p. ej. Resultados) puede haber empezado ya su felicitación; el corte se hace
+        // de forma síncrona al desmontar `PhaserGame`.
         // Phaser destruye en el siguiente frame; si la pestaña está oculta puede no llegar.
         const timer = setTimeout(resolve, DESTROY_TIMEOUT_MS);
         game.events.once(Phaser.Core.Events.DESTROY, () => {

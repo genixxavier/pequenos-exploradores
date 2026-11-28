@@ -235,7 +235,7 @@ Persistencia: un *subscriber* escucha `settings` y `progress`, serializa un `Sav
 |-----------|-----------|
 | Excepción en React | *Error boundary* → pantalla amable con botón casa → mapa. |
 | Excepción en Phaser | Se destruye el juego, se vuelve al mapa; el progreso previo ya está guardado. |
-| JSON de guardado corrupto | Intenta `backup`; si falla, aísla el dato en `pe:save:corrupt` y arranca limpio; aviso en zona de adultos. |
+| JSON de guardado corrupto | Intenta `backup`; si falla, aísla el dato en `pequenos-exploradores:save:corrupt` y arranca limpio; aviso en zona de adultos. |
 | `localStorage` lleno/no disponible | Modo memoria + aviso. |
 | Audio no decodificable | Reintento → omitir reto sin penalización. |
 
@@ -270,3 +270,36 @@ Decisiones:
 - **Lienzo con tamaño lógico inyectado (`Scale.NONE`)**, no `RESIZE`: Phaser mediría el contenedor ya escalado por el `Stage` (doble escala). La UI mide `clientWidth/Height` y llama a `resize`; las escenas se reconstruyen en vertical u horizontal.
 - **Accesibilidad:** el lienzo no es accesible; las zonas se publican por el evento `layout:targets` y la UI las refleja como botones con `pointer-events: none` (el toque llega al lienzo; el teclado activa el botón).
 - **Feedback sonoro** solo con grabaciones existentes: acierto = onomatopeya + nombre del animal (GDD §4.2). No hay sonido de error. Un feedback sonoro nuevo (p. ej. «¡Muy bien!») requiere grabación declarada.
+
+### 18.1 Un motor, dos mundos (frutas)
+
+Las escenas de frutas **no duplican** las de animales: `ExploreScene` y `GuessScene` son genéricas y reciben una lista de `ActivityItem` (`game/activities/content.ts`); `AnimalsExploreScene`, `AnimalsGuessScene`, `FruitsExploreScene` y `FruitsGuessScene` solo la instancian con su contenido, color de borde y clave de escena. Los controladores y el dominio (`domain/guess.ts`, con `group` = familia sonora en animales y color en frutas) son los mismos.
+
+| | Animales | Frutas |
+|---|----------|--------|
+| Explora (toque) | `an_<id>_onoma` | `fr_<id>_name` |
+| Pista de adivina | `an_<id>_onoma` | `fr_<id>_nA` («Encuentra el mango.») |
+| Premio al acertar | onomatopeya + `an_<id>_name` | `fr_<id>_name` |
+| Grupo de «parecido» | familia sonora | color |
+
+**Las frutas no tienen onomatopeyas** (ni grabadas ni inventadas): un test comprueba que ninguna clave que usan es `onoma`/`an_*`.
+
+## 19. Persistencia (implementada)
+
+| Capa | Pieza | Responsabilidad |
+|------|-------|-----------------|
+| `domain/save/` | `schema`, `defaults`, `migrations`, `reducers` | `GameSave` (Zod), valores por defecto, migraciones puras y reglas (estrellas, logros, límite de 30 sesiones). Sin DOM ni `localStorage` |
+| `infra/storage/` | `StorageService` | **Único** acceso a `localStorage`. Sobre `{v, savedAt, hash, data}`, validación al leer y escribir, backup rotativo, aislamiento de datos corruptos, modo memoria/solo lectura; nunca lanza |
+| `state/` | `saveStore` | **Única fuente de verdad** del `GameSave` (ajustes incluidos; ya no existe `settingsStore`). Las acciones llaman a los reducers del dominio |
+| `state/` | `persistence.ts` | Hidrata al arrancar y observa la store: *debounce* 500 ms, guardado inmediato al terminar actividades y al ocultar la app |
+| `ui/` | `useActivityRecorder` | Traduce eventos de la escena (`explore:tap`, `guess:complete`) a acciones de la store. Las escenas no conocen la persistencia |
+
+Flujo de carga: sobre → versión (futura ⇒ solo lectura) → hash → migraciones → Zod; si falla, backup; si falla, aislar en `…:save:corrupt` y empezar de cero. Al hidratar se descartan ids que ya no estén en el catálogo.
+
+## 20. Memoria, RewardsEngine y resultados
+
+- **`domain/memory.ts`**: máquina de estados pura e inmutable (`dealMemory`, `flip`, `resolve`). Al descubrir la 2.ª carta el estado queda `locked`; `flip` devuelve el mismo objeto para toda jugada durante la comparación, así que **no puede haber condiciones de carrera** por muy rápidos que sean los toques. `MemoryController` solo añade tiempos (1100 ms en fallo, 600 ms en acierto) y audio; `MemoryScene` (con `AnimalsMemoryScene` y `FruitsMemoryScene`) solo dibuja. Misma estructura que explora/adivina (§18.1): contenido por `ActivityItem`.
+- **`domain/rewards/` — `RewardsEngine`** (independiente de React, Phaser, DOM y reloj; el día llega por argumento): `rules.ts` (estrellas por actividad), `medals.ts` (las seis medallas, evaluadas sobre el estado, idempotentes) y `engine.ts` (`discover`, `finishExplore`, `recordGuess`, `recordMemory`, `totalStars`, `medals`). Cada operación devuelve un guardado nuevo y un `RoundResult` (estrellas, mejor, `newBest`, total, estrellas ganadas, medallas nuevas). Solo explorar descubre elementos; adivina y memoria no tocan el progreso de explora.
+- **Flujo:** escena → evento (`memory:complete`, `guess:complete`) → `useActivityRecorder` → `saveStore.finishX` → `RewardsEngine` → guardado (inmediato) + `lastResult` (solo memoria de sesión) → `ResultsScreen`. `RewardsScreen` lee el mismo guardado.
+- **Felicitaciones grabadas:** `content/es/rewards.json` (nombres de medallas y claves `vo_praise_*`) y `content/rewards.ts` (qué frase corresponde a cada resultado). Reutilizan solo frases aprobadas del ASSET-MANIFEST.
+- **Carrera corregida:** el audio de un juego se corta **al desmontar `PhaserGame` (síncrono)**, no al destruir el motor (asíncrono). Antes, la destrucción tardía podía cortar la felicitación que Resultados empieza al montarse.

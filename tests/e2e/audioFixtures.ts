@@ -25,14 +25,20 @@ export const fixtureFor = (key: string): FixtureItem => {
   return item;
 };
 
+/**
+ * Clave de audio de una URL: las onomatopeyas viven en `animals/onomatopoeia/<id>.mp3`
+ * (clave `an_<id>_onoma`); el resto se llama como su clave.
+ */
+export function keyOfUrl(url: string): string {
+  const parts = new URL(url).pathname.split('/');
+  const file = (parts.pop() ?? '').replace(/\.mp3$/, '');
+  return parts.at(-1) === 'onomatopoeia' ? `an_${file}_onoma` : file;
+}
+
 export async function serveAudioFixtures(page: Page): Promise<{ requested: string[] }> {
   const requested: string[] = [];
   await page.route('**/assets/audio/**/*.mp3', async (route) => {
-    const key =
-      new URL(route.request().url()).pathname
-        .split('/')
-        .pop()
-        ?.replace(/\.mp3$/, '') ?? '';
+    const key = keyOfUrl(route.request().url());
     requested.push(key);
     const file = join(DIR, `FIXTURE_ONLY_${key}.mp3`);
     if (existsSync(file)) {
@@ -50,7 +56,9 @@ export async function serveAudioFixtures(page: Page): Promise<{ requested: strin
  */
 export async function serveLongSound(page: Page, key: string): Promise<void> {
   const body = readFileSync(join(DIR, 'FIXTURE_ONLY_LONG_6s.mp3'));
-  await page.route(`**/assets/audio/**/${key}.mp3`, (route) =>
-    route.fulfill({ status: 200, contentType: 'audio/mpeg', body }),
-  );
+  await page.route('**/assets/audio/**/*.mp3', (route, request) => {
+    if (keyOfUrl(request.url()) === key)
+      return route.fulfill({ status: 200, contentType: 'audio/mpeg', body });
+    return route.fallback();
+  });
 }

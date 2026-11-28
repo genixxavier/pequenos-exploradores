@@ -76,14 +76,14 @@
       "durationMs": 480
     },
     {
-      "key": "an_elephant_onoma",
-      "file": "FIXTURE_ONLY_an_elephant_onoma.mp3",
+      "key": "an_hen_onoma",
+      "file": "FIXTURE_ONLY_an_hen_onoma.mp3",
       "freqHz": 375,
       "durationMs": 600
     },
     {
-      "key": "an_monkey_onoma",
-      "file": "FIXTURE_ONLY_an_monkey_onoma.mp3",
+      "key": "an_wolf_onoma",
+      "file": "FIXTURE_ONLY_an_wolf_onoma.mp3",
       "freqHz": 375,
       "durationMs": 720
     },
@@ -166,14 +166,14 @@
       "durationMs": 1080
     },
     {
-      "key": "an_elephant_name",
-      "file": "FIXTURE_ONLY_an_elephant_name.mp3",
+      "key": "an_hen_name",
+      "file": "FIXTURE_ONLY_an_hen_name.mp3",
       "freqHz": 469,
       "durationMs": 1200
     },
     {
-      "key": "an_monkey_name",
-      "file": "FIXTURE_ONLY_an_monkey_name.mp3",
+      "key": "an_wolf_name",
+      "file": "FIXTURE_ONLY_an_wolf_name.mp3",
       "freqHz": 469,
       "durationMs": 1320
     },
@@ -202,34 +202,160 @@
       "durationMs": 600
     },
     {
-      "key": "fr_mango_name",
-      "file": "FIXTURE_ONLY_fr_mango_name.mp3",
+      "key": "fr_orange_name",
+      "file": "FIXTURE_ONLY_fr_orange_name.mp3",
       "freqHz": 586,
       "durationMs": 720
     },
     {
-      "key": "fr_pineapple_name",
-      "file": "FIXTURE_ONLY_fr_pineapple_name.mp3",
+      "key": "fr_strawberry_name",
+      "file": "FIXTURE_ONLY_fr_strawberry_name.mp3",
       "freqHz": 586,
       "durationMs": 840
+    },
+    {
+      "key": "fr_grapes_name",
+      "file": "FIXTURE_ONLY_fr_grapes_name.mp3",
+      "freqHz": 586,
+      "durationMs": 960
     },
     {
       "key": "fr_watermelon_name",
       "file": "FIXTURE_ONLY_fr_watermelon_name.mp3",
       "freqHz": 586,
-      "durationMs": 960
+      "durationMs": 1080
     },
     {
-      "key": "fr_orange_name",
-      "file": "FIXTURE_ONLY_fr_orange_name.mp3",
+      "key": "fr_pear_name",
+      "file": "FIXTURE_ONLY_fr_pear_name.mp3",
       "freqHz": 586,
-      "durationMs": 1080
+      "durationMs": 1200
+    },
+    {
+      "key": "fr_pineapple_name",
+      "file": "FIXTURE_ONLY_fr_pineapple_name.mp3",
+      "freqHz": 586,
+      "durationMs": 1320
+    },
+    {
+      "key": "fr_lemon_name",
+      "file": "FIXTURE_ONLY_fr_lemon_name.mp3",
+      "freqHz": 586,
+      "durationMs": 1440
+    },
+    {
+      "key": "fr_cherry_name",
+      "file": "FIXTURE_ONLY_fr_cherry_name.mp3",
+      "freqHz": 586,
+      "durationMs": 1560
+    },
+    {
+      "key": "fr_mango_name",
+      "file": "FIXTURE_ONLY_fr_mango_name.mp3",
+      "freqHz": 732,
+      "durationMs": 480
+    },
+    {
+      "key": "fr_kiwi_name",
+      "file": "FIXTURE_ONLY_fr_kiwi_name.mp3",
+      "freqHz": 732,
+      "durationMs": 600
     },
     {
       "key": "fr_apple_nA",
       "file": "FIXTURE_ONLY_fr_apple_nA.mp3",
-      "freqHz": 586,
+      "freqHz": 732,
+      "durationMs": 720
+    },
+    {
+      "key": "fr_banana_nA",
+      "file": "FIXTURE_ONLY_fr_banana_nA.mp3",
+      "freqHz": 732,
+      "durationMs": 840
+    },
+    {
+      "key": "fr_orange_nA",
+      "file": "FIXTURE_ONLY_fr_orange_nA.mp3",
+      "freqHz": 732,
+      "durationMs": 960
+    },
+    {
+      "key": "fr_strawberry_nA",
+      "file": "FIXTURE_ONLY_fr_strawberry_nA.mp3",
+      "freqHz": 732,
+      "durationMs": 1080
+    },
+    {
+      "key": "fr_grapes_nA",
+      "file": "FIXTURE_ONLY_fr_grapes_nA.mp3",
+      "freqHz": 732,
       "durationMs": 1200
+    },
+    {
+      "key": "fr_watermelon_nA",
+      "file": "FIXTURE_ONLY_fr_watermelon_nA.mp3",
+      "freqHz": 732,
+      "durationMs": 1320
+    },
+    {
+      "key": "fr_pear_nA",
+      "file": "FIXTURE_ONLY_fr_pear_nA.mp3",
+      "freqHz": 732,
+      "durationMs": 1440
+    },
+    {
+      "key": "fr_pineapple_nA",
+      "file": "FIXTURE_ONLY_fr_pineapple_nA.mp3",
+      "freqHz": 732,
+      "durationMs": 1560
+    },
+    {
+      "key": "fr_lemon_nA",
+      "file": "FIXTURE_ONLY_fr_lemon_nA.mp3",
+      "freqHz": 916,
+      "durationMs": 480
+    },
+    {
+      "key": "fr_cherry_nA",
+      "file": "FIXTURE_ONLY_fr_cherry_nA.mp3",
+      "freqHz": 916,
+      "durationMs": 600
+    },
+    {
+      "key": "fr_mango_nA",
+      "file": "FIXTURE_ONLY_fr_mango_nA.mp3",
+      "freqHz": 916,
+      "durationMs": 720
+    },
+    {
+      "key": "fr_kiwi_nA",
+      "file": "FIXTURE_ONLY_fr_kiwi_nA.mp3",
+      "freqHz": 916,
+      "durationMs": 840
+    },
+    {
+      "key": "vo_praise_01",
+      "file": "FIXTURE_ONLY_vo_praise_01.mp3",
+      "freqHz": 916,
+      "durationMs": 960
+    },
+    {
+      "key": "vo_praise_02",
+      "file": "FIXTURE_ONLY_vo_praise_02.mp3",
+      "freqHz": 916,
+      "durationMs": 1080
+    },
+    {
+      "key": "vo_praise_04",
+      "file": "FIXTURE_ONLY_vo_praise_04.mp3",
+      "freqHz": 916,
+      "durationMs": 1200
+    },
+    {
+      "key": "vo_praise_05",
+      "file": "FIXTURE_ONLY_vo_praise_05.mp3",
+      "freqHz": 916,
+      "durationMs": 1320
     }
   ]
 }

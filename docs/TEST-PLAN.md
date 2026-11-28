@@ -51,16 +51,16 @@ flowchart TB
 |----|-------|------|
 | T-S01 | RF-050 | Guardado → carga → igualdad profunda del estado. |
 | T-S02 | RF-051 | Para cada fixture `vN.json`: migra a la actual y valida con Zod; idempotente. |
-| T-S03 | RF-052 | JSON truncado → usa backup; sin backup → arranca limpio + `pe:save:corrupt` poblado. |
+| T-S03 | RF-052 | JSON truncado → usa backup; sin backup → arranca limpio + `pequenos-exploradores:save:corrupt` poblado. |
 | T-S04 | RF-052 | Hash alterado → trata como corrupto. |
 | T-S05 | RF-053 | Simular `pagehide` justo tras un acierto → el dato persiste. |
 | T-S06 | RF-054 | `localStorage` lanza `SecurityError`/`QuotaExceededError` → modo memoria, sin excepción. |
 | T-S07 | RF-055 | `v` futuro → solo lectura; el contenido original no cambia. |
 | T-S08 | RF-045 | Importación: válido → reemplaza con backup previo; inválido/oversized → rechaza sin alterar. |
 | T-S09 | RNF-023 | Fuzz del esquema (campos extra, tipos erróneos, `__proto__`, números extremos) → nunca lanza ni contamina el estado. |
-| T-S10 | RF-046 | Borrar todo → ninguna clave `pe:*`. |
+| T-S10 | RF-046 | Borrar todo → ninguna clave `pequenos-exploradores:*`. |
 | T-S11 | DATA-MODEL §7 | Propiedad: todo `SaveGame` aceptado es consumible por el dominio sin excepciones. |
-| T-S12 | RNF-022 | Solo se escriben claves `pe:*`; sin cookies. |
+| T-S12 | RNF-022 | Solo se escriben claves `pequenos-exploradores:*`; sin cookies. |
 
 ## 3b. Pruebas de audio y motor (implementadas)
 
@@ -100,7 +100,7 @@ Formato Gherkin resumido.
 | T-E07 | Cerrar pestaña a mitad de ronda; reabrir → progreso consolidado conservado. | RF-053 |
 | T-E08 | **Offline:** cargar online, cortar red, recargar → todo funciona. | RF-071, CON-06 |
 | T-E09 | **Cero red externa:** interceptar todas las peticiones; falla si hay una a otro origen o *fetch* en juego. | RNF-020, CON-02 |
-| T-E10 | **Cookies/almacenamiento:** solo `pe:*` en `localStorage`; ninguna cookie. | RNF-022 |
+| T-E10 | **Cookies/almacenamiento:** solo `pequenos-exploradores:*` en `localStorage`; ninguna cookie. | RNF-022 |
 | T-E11 | CSP activa: inyectar script inline falla; sin `eval`. | RNF-021 |
 | T-E12 | Puerta de adultos: mantener + suma correcta accede; fallos bloquean 30 s. | RF-040 |
 | T-E13 | Ajustes persisten tras recarga (volúmenes, descanso, reducir movimiento). | RF-041…043 |

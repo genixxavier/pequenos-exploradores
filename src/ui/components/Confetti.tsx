@@ -9,12 +9,20 @@ const pieces = [
   'right-[8%] top-[80%] bg-reward -rotate-45 w-4 h-9',
 ];
 
-/** Confeti estático y decorativo (sin animación: no interfiere con «reducir movimiento»). */
-export function Confetti() {
+/**
+ * Confeti decorativo. Con `animated` cae al aparecer, solo si el sistema permite movimiento
+ * (`motion-safe`): con «reducir movimiento» queda estático.
+ */
+export function Confetti({ animated = false }: { animated?: boolean }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {pieces.map((cls) => (
-        <span key={cls} className={`rounded-pill absolute opacity-80 ${cls}`} />
+      {pieces.map((cls, i) => (
+        <span
+          key={cls}
+          data-animated={animated ? 'true' : undefined}
+          className={`rounded-pill absolute opacity-80 ${cls} ${animated ? 'motion-safe:animate-confetti-fall' : ''}`}
+          style={animated ? { animationDelay: `${i * 120}ms` } : undefined}
+        />
       ))}
     </div>
   );

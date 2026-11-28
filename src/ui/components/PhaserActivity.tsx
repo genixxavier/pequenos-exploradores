@@ -2,6 +2,7 @@ import { eventBus } from '@game/EventBus';
 import { PhaserGame } from '@game/PhaserGame';
 import type { GameActivity } from '@game/services';
 import { useActivityBridge } from '@ui/hooks/useActivityBridge';
+import { useActivityRecorder } from '@ui/hooks/useActivityRecorder';
 import { useBridgeSync } from '@ui/hooks/useBridgeSync';
 import { catalog } from '@content/index';
 import { SHOW_PLACEHOLDER_TAGS } from '@ui/placeholders';
@@ -12,8 +13,6 @@ import { ReplayIcon } from './icons';
 
 export interface PhaserActivityProps {
   activity: GameActivity;
-  /** Destino al terminar o salir. */
-  backTo: string;
 }
 
 /**
@@ -21,18 +20,24 @@ export interface PhaserActivityProps {
  * transparentes (accesibles por teclado y lectores de pantalla) que reenvían la orden a la
  * escena; el toque directo lo recibe el propio lienzo.
  */
-export function PhaserActivity({ activity, backTo }: PhaserActivityProps) {
+export function PhaserActivity({ activity }: PhaserActivityProps) {
   const { activeScene, preload } = useBridgeSync();
-  const { targets, progress, summary, lastTap, answers } = useActivityBridge();
-  const isGuess = activity === 'animals-guess';
+  const { targets, progress, summary, memory, memorySummary, lastTap, answers } =
+    useActivityBridge();
+  useActivityRecorder(activity);
+  const isGuess = activity.endsWith('-guess');
+  const isMemory = activity.endsWith('-memory');
+  const done = summary !== null || memorySummary !== null;
 
   const labelOf = (id: string, kind: string, index: number, total: number): string => {
     if (kind === 'repeat') return 'Escuchar de nuevo el sonido';
-    // En «adivina» el nombre no se revela: la opción se identifica solo por su posición.
+    // En «adivina» el nombre no se revela en las opciones: se identifican solo por su posición.
+    // En «memoria» no se revela qué hay detrás: solo la posición de la carta.
+    if (isMemory) return `Carta ${index + 1} de ${total}`;
     if (isGuess) return `Opción ${index + 1} de ${total}`;
-    return `Escuchar ${catalog.animalById(id)?.name ?? id}`;
+    return `Escuchar ${(activity.startsWith('fruits') ? catalog.fruitById(id) : catalog.animalById(id))?.name ?? id}`;
   };
-  const options = targets.filter((t) => t.kind === 'animal');
+  const options = targets.filter((t) => t.kind === 'item');
 
   return (
     <div
@@ -40,13 +45,15 @@ export function PhaserActivity({ activity, backTo }: PhaserActivityProps) {
       data-testid="activity"
       data-scene={activeScene ?? 'loading'}
       data-preload={preload}
-      data-last-tap={lastTap?.animalId ?? ''}
+      data-last-tap={lastTap?.itemId ?? ''}
       data-last-audio={lastTap?.audio ?? ''}
       data-question={progress?.current ?? ''}
       data-answers={answers.total}
       data-wrong={answers.wrong}
       data-solved={answers.solved}
-      data-complete={summary ? 'true' : 'false'}
+      data-matched={memory?.matched ?? ''}
+      data-failed={memory?.failed ?? ''}
+      data-complete={done ? 'true' : 'false'}
     >
       <PhaserGame activity={activity} />
       {isGuess && progress && (
@@ -84,12 +91,12 @@ export function PhaserActivity({ activity, backTo }: PhaserActivityProps) {
           );
         })}
       </div>
-      {summary && (
+      {done && (
         <div
           data-testid="guess-complete"
           className="bg-mint/95 absolute inset-0 flex flex-col items-center justify-center gap-8"
         >
-          <Confetti />
+          <Confetti animated />
           <h2 className="font-display text-display text-deep-nature font-bold portrait:text-[64px]">
             ¡Lo lograste!
           </h2>
@@ -104,8 +111,8 @@ export function PhaserActivity({ activity, backTo }: PhaserActivityProps) {
             >
               Jugar otra vez
             </Button>
-            <ButtonLink to={backTo} tone="sound" size="lg">
-              Volver
+            <ButtonLink to="/results" tone="sound" size="lg">
+              Ver resultados
             </ButtonLink>
           </div>
         </div>

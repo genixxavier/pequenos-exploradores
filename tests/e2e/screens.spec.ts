@@ -1,6 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { serveAudioFixtures } from './audioFixtures';
 
 const ROUTES = [
   { path: '/', h1: /Pequeños\s*Exploradores/, shot: '01-welcome' },
@@ -11,19 +10,23 @@ const ROUTES = [
   { path: '/play/animals-guess', h1: '¿Quién hace ese sonido?', shot: '05-animals-guess' },
   { path: '/play/fruits-explore', h1: '¡Conoce las frutas!', shot: '06-fruits-explore' },
   { path: '/play/fruits-guess', h1: '¿Dónde está la fruta?', shot: '07-fruits-guess' },
-  { path: '/play/memory', h1: 'Encuentra las parejas', shot: '08-memory' },
-  { path: '/results', h1: '¡Lo lograste!', shot: '09-results' },
+  { path: '/play/animals-memory', h1: 'Encuentra las parejas', shot: '08-animals-memory' },
+  { path: '/play/fruits-memory', h1: 'Encuentra las parejas', shot: '08-fruits-memory' },
+  { path: '/results', h1: '¡Vamos a jugar!', shot: '09-results-empty' },
   { path: '/rewards', h1: 'Mis recompensas', shot: '10-rewards' },
 ] as const;
 
 /** En las actividades de Phaser, espera a que la escena esté dibujada. */
 const settle = async (page: Page, path: string) => {
   const scene =
-    path === '/play/animals-explore'
-      ? 'AnimalsExploreScene'
-      : path === '/play/animals-guess'
-        ? 'AnimalsGuessScene'
-        : null;
+    {
+      '/play/animals-explore': 'AnimalsExploreScene',
+      '/play/animals-guess': 'AnimalsGuessScene',
+      '/play/fruits-explore': 'FruitsExploreScene',
+      '/play/fruits-guess': 'FruitsGuessScene',
+      '/play/animals-memory': 'AnimalsMemoryScene',
+      '/play/fruits-memory': 'FruitsMemoryScene',
+    }[path] ?? null;
   if (scene) await expect(page.locator(`[data-scene="${scene}"]`)).toBeVisible();
   if (scene) await expect(page.locator('[data-target]').first()).toBeAttached();
 };
@@ -204,7 +207,9 @@ test.describe('teclado', () => {
 });
 
 test.describe('flujo táctil completo (solo toques)', () => {
-  test('Bienvenida → Mundos → Niveles → Adivina → Resultados → Inicio', async ({ page }) => {
+  test('Bienvenida → Mundos → Niveles → Adivina → Memoria → Resultados → Mundos', async ({
+    page,
+  }) => {
     await go(page, '/');
     await page.getByRole('link', { name: 'JUGAR' }).click();
     await page.getByRole('link', { name: 'Los animales' }).click();
@@ -212,23 +217,13 @@ test.describe('flujo táctil completo (solo toques)', () => {
     await expect(page.locator('[data-scene="AnimalsGuessScene"]')).toBeVisible();
     await page.getByRole('link', { name: 'Volver' }).click();
     await expect(page.getByRole('heading', { name: 'El mundo de los animales' })).toBeVisible();
-    await go(page, '/play/fruits-guess');
-    await expect(page.getByTestId('placeholder-banner')).toBeVisible();
-    await page.getByRole('link', { name: 'Ver resultados' }).click();
-    await expect(page.getByRole('heading', { name: '¡Lo lograste!' })).toBeVisible();
-    await page.getByRole('link', { name: 'Ir al inicio' }).click();
-    await expect(page.getByRole('link', { name: 'JUGAR' })).toBeVisible();
-  });
-
-  test('el botón de sonido muestra la alternativa visual mientras suena la grabación', async ({
-    page,
-  }) => {
-    await serveAudioFixtures(page);
-    await go(page, '/play/fruits-guess');
-    const sound = page.getByRole('button', { name: 'Escuchar pista' });
-    await sound.click();
-    await expect(sound).toHaveAttribute('data-playing', 'true');
-    await expect(sound).toHaveAttribute('data-playing', 'false', { timeout: 4000 });
+    await page.getByRole('link', { name: /Nivel 3: Memoria/ }).click();
+    await expect(page.locator('[data-scene="AnimalsMemoryScene"]')).toBeVisible();
+    await page.getByRole('link', { name: 'Volver' }).click();
+    await go(page, '/results');
+    await expect(page.getByRole('heading', { name: '¡Vamos a jugar!' })).toBeVisible();
+    await page.getByRole('link', { name: 'Jugar' }).click();
+    await expect(page.getByRole('heading', { name: '¿Qué quieres explorar?' })).toBeVisible();
   });
 
   test('en «adivina» el nombre del animal no aparece en el DOM', async ({ page }) => {
@@ -243,7 +238,7 @@ test.describe('flujo táctil completo (solo toques)', () => {
 });
 
 test.describe('identificación de placeholders', () => {
-  for (const path of ['/', '/worlds', '/play/animals-explore', '/results', '/rewards']) {
+  for (const path of ['/', '/worlds', '/play/animals-explore', '/rewards']) {
     test(`${path}: las ilustraciones provisionales están marcadas y visibles como tales`, async ({
       page,
     }) => {

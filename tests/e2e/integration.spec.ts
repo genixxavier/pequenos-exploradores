@@ -15,8 +15,8 @@ test.describe('integración React + Phaser', () => {
   });
 
   test('las pantallas de juego (DOM) no crean ningún motor', async ({ page }) => {
-    await page.goto('/#/play/fruits-guess');
-    await expect(page.getByRole('heading', { name: '¿Dónde está la fruta?' })).toBeVisible();
+    await page.goto('/#/rewards');
+    await expect(page.getByRole('heading', { name: 'Mis recompensas' })).toBeVisible();
     expect(await canvases(page)).toBe(0);
   });
 

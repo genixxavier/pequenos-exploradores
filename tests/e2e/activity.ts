@@ -5,6 +5,10 @@ import { matchesFixture, readSpy, type PlayedSource } from './audioSpy';
 export const SCENES = {
   explore: 'AnimalsExploreScene',
   guess: 'AnimalsGuessScene',
+  fruitsExplore: 'FruitsExploreScene',
+  fruitsGuess: 'FruitsGuessScene',
+  animalsMemory: 'AnimalsMemoryScene',
+  fruitsMemory: 'FruitsMemoryScene',
 } as const;
 
 export const open = async (page: Page, path: string) => {
@@ -55,3 +59,14 @@ export const waitSources = (page: Page, n: number) =>
   expect
     .poll(async () => (await readSpy(page)).sources.length, { timeout: 10_000 })
     .toBeGreaterThanOrEqual(n);
+
+/** Última fruta cuya narración «Encuentra el …» (fr_<id>_nA) se reprodujo: la pista vigente. */
+export async function currentFruitPromptId(page: Page): Promise<string | undefined> {
+  const keys = (await playedKeys(page)).filter((k) => k?.endsWith('_nA'));
+  return keys.at(-1)?.replace(/^fr_|_nA$/g, '');
+}
+
+/** Último sonido reproducido (clave del fixture) o undefined. */
+export async function lastKey(page: Page): Promise<string | undefined> {
+  return (await playedKeys(page)).at(-1);
+}

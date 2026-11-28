@@ -121,9 +121,15 @@ Mismas reglas de ayuda que en Animales. Al acertar: la fruta va a la cesta con a
 - **Expansión:** cuando ≥ 70 % de los elementos desbloqueados alcanzan maestría ≥ 2, se añaden **2 elementos nuevos** (presentados primero con una mini-introducción sin reto).
 - **Maestría por elemento (0–3 estrellas internas):** ver reglas en [DATA-MODEL §6](DATA-MODEL.md#6-reglas-de-maestría-y-selección).
 - **Selección de retos:** 60 % en aprendizaje, 30 % repaso, 10 % nuevos; nunca el mismo objetivo dos retos seguidos.
-- **Contenido v1:** 15 animales (ampliado desde 10, pendiente de aprobación) + 10 frutas.
+- **Contenido v1:** 15 animales (ampliado desde 10, pendiente de aprobación) + 12 frutas (ampliado desde 10, pendiente de aprobación).
+
+## 6b. Modo Memoria — «Encuentra las parejas» (implementado)
+
+Mismas reglas para animales y frutas. Empieza con **4 parejas** (8 cartas boca abajo). Al descubrir una carta suena su grabación (onomatopeya del animal / nombre de la fruta). Con dos cartas descubiertas el tablero queda **bloqueado** hasta resolver la comparación: si coinciden se quedan boca arriba; si no, se tapan sin sonido de error ni penalización. La partida siempre termina. Estrellas: 1 por completar, 2 con ≤ 8 comparaciones fallidas, 3 con ≤ 3 (DATA-MODEL §3.1).
 
 ## 7. Recompensas
+
+- **Estrellas por actividad (0–3)** con reglas separadas (adivina, memoria y explora; DATA-MODEL §3.1), **estrellas acumuladas** (mejor resultado de cada nivel, máx. 18; sin duplicar repeticiones) y **seis medallas**. Al terminar: resultados con estrellas animadas, confeti y **felicitación grabada** (`vo_praise_*`). La decisión «estrellas vs pegatinas» (C1) sigue abierta: las pegatinas siguen sin implementarse.
 
 - **Pegatina** al terminar cada ronda (variable, de un álbum de 40).
 - **Cuaderno de campo:** álbum visual de elementos descubiertos; tocar una entrada reproduce su sonido/nombre.

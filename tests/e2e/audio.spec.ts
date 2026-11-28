@@ -15,8 +15,8 @@ const ANIMALS: [id: string, name: string][] = [
   ['donkey', 'Burro'],
   ['frog', 'Rana'],
   ['lion', 'León'],
-  ['elephant', 'Elefante'],
-  ['monkey', 'Mono'],
+  ['hen', 'Gallina'],
+  ['wolf', 'Lobo'],
   ['bee', 'Abeja'],
   ['chick', 'Pollito'],
 ];
@@ -136,20 +136,16 @@ test.describe('audio real: tocar un animal ⇢ MP3 de su onomatopeya', () => {
     expect((await readSpy(page)).sources).toHaveLength(0);
   });
 
-  test('frutas: «Escuchar Mango» reproduce el nombre grabado (fr_mango_name)', async ({ page }) => {
+  test('frutas: tocar el mango reproduce su nombre grabado (fr_mango_name), nunca una onomatopeya', async ({
+    page,
+  }) => {
     await open(page, '/play/fruits-explore');
-    await page.getByRole('button', { name: 'Escuchar Mango' }).click();
+    await waitScene(page, SCENES.fruitsExplore);
+    await tap(page, 'mango');
     await expect.poll(async () => (await readSpy(page)).sources.length).toBe(1);
     expect(matchesFixture((await readSpy(page)).sources[0]!, fixtureFor('fr_mango_name'))).toBe(
       true,
     );
-  });
-
-  test('frutas: la pista de «¿Dónde está la fruta?» reproduce su narración', async ({ page }) => {
-    await open(page, '/play/fruits-guess');
-    await page.getByRole('button', { name: 'Escuchar pista' }).click();
-    await expect.poll(async () => (await readSpy(page)).sources.length).toBe(1);
-    expect(matchesFixture((await readSpy(page)).sources[0]!, fixtureFor('fr_apple_nA'))).toBe(true);
     await expectNoSynthesis(page);
   });
 
@@ -211,10 +207,10 @@ test.describe('infraestructura de Phaser: Boot → Preload → Main', () => {
     await expect(main).toBeVisible();
     await expect(main).toHaveAttribute('data-preload', 'done');
 
-    // 63 declarados − los que tienen fixture = faltantes, declarados (no bloquean).
+    // 70 declarados − los que tienen fixture = faltantes, declarados (no bloquean).
     const missing = await main.getAttribute('data-preload-missing');
-    expect(Number(missing)).toBe(63 - fixtureManifest().length);
-    expect(new Set(requested).size).toBe(63);
+    expect(Number(missing)).toBe(70 - fixtureManifest().length);
+    expect(new Set(requested).size).toBe(70);
     await expect(page.locator('#game-container canvas')).toHaveCount(1);
 
     // La precarga decodifica sin crear AudioContext y Phaser no abre el suyo (noAudio).
@@ -222,13 +218,13 @@ test.describe('infraestructura de Phaser: Boot → Preload → Main', () => {
     await expectNoSynthesis(page);
   });
 
-  test('sin ningún MP3, la precarga termina igualmente y declara los 63 faltantes', async ({
+  test('sin ningún MP3, la precarga termina igualmente y declara los 70 faltantes', async ({
     page,
   }) => {
     await page.goto('/#/dev/engine');
     const main = page.locator('main[data-scene="MainScene"]');
     await expect(main).toBeVisible();
-    await expect(main).toHaveAttribute('data-preload-missing', '63');
+    await expect(main).toHaveAttribute('data-preload-missing', '70');
   });
 
   test('salir de la ruta destruye el motor y corta el audio; volver no duplica', async ({

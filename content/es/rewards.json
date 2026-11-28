@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "locale": "es",
+  "medals": [
+    {
+      "id": "first-discovery",
+      "name": "Primer paso",
+      "description": "Descubre tu primer animal o fruta."
+    },
+    {
+      "id": "animals-explorer",
+      "name": "Amigo de los animales",
+      "description": "Descubre todos los animales."
+    },
+    {
+      "id": "fruits-explorer",
+      "name": "Amigo de las frutas",
+      "description": "Descubre todas las frutas."
+    },
+    {
+      "id": "sharp-ears",
+      "name": "Oído de oro",
+      "description": "Acierta los 5 sonidos de animales a la primera."
+    },
+    {
+      "id": "fruit-finder",
+      "name": "Ojo de fruta",
+      "description": "Encuentra las 5 frutas a la primera."
+    },
+    {
+      "id": "memory-master",
+      "name": "Gran memoria",
+      "description": "Gana el juego de memoria con tres estrellas."
+    }
+  ],
+  "praise": [
+    { "key": "vo_praise_01", "script": "¡Muy bien!" },
+    { "key": "vo_praise_02", "script": "¡Lo lograste!" },
+    { "key": "vo_praise_04", "script": "¡Genial!" },
+    { "key": "vo_praise_05", "script": "¡Perfecto!" }
+  ]
+}

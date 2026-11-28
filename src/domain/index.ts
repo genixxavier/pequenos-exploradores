@@ -1,2 +1,5 @@
 export * from './rng';
-export * from './animalsGuess';
+export * from './guess';
+export * from './save';
+export * from './memory';
+export * from './rewards';

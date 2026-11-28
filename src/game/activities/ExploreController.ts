@@ -1,29 +1,29 @@
-import type { Animal } from '@content/schema';
 import type { AudioManager } from '@infra/audio/AudioManager';
 import { AUDIO_PRIORITY } from '@shared/audio';
 import type { GameEventBus } from '../EventBus';
+import type { ActivityItem } from './content';
 
 /** Bloqueo tras un toque válido (AGENTS §8). */
 export const TAP_LOCK_MS = 400;
 
 export interface ExploreView {
   /** Animación del animal pulsado. */
-  bounce: (animalId: string) => void;
+  bounce: (itemId: string) => void;
   /** Marca visual «sonando» (alternativa visual al sonido). */
-  setPlaying: (animalId: string, playing: boolean) => void;
+  setPlaying: (itemId: string, playing: boolean) => void;
   /** El archivo de audio no existe o no se pudo reproducir. */
-  markMissing: (animalId: string) => void;
+  markMissing: (itemId: string) => void;
 }
 
 export interface ExploreDeps {
-  animals: readonly Animal[];
+  items: readonly ActivityItem[];
   audio: AudioManager;
   bus: GameEventBus;
   view: ExploreView;
   now?: () => number;
 }
 
-/** Lógica de «Conoce a los animales»: tocar → onomatopeya grabada + animación. Sin Phaser. */
+/** Lógica de «Conoce …» (animales o frutas): tocar → grabación del elemento + animación. Sin Phaser. */
 export class ExploreController {
   private lockedUntil = 0;
   private disposed = false;
@@ -39,27 +39,27 @@ export class ExploreController {
     this.now = deps.now ?? Date.now;
   }
 
-  async tap(animalId: string): Promise<void> {
+  async tap(itemId: string): Promise<void> {
     if (this.disposed) return;
-    const animal = this.deps.animals.find((a) => a.id === animalId);
-    if (!animal) return;
+    const item = this.deps.items.find((a) => a.id === itemId);
+    if (!item) return;
     const t = this.now();
     if (t < this.lockedUntil) return;
     this.lockedUntil = t + TAP_LOCK_MS;
 
     const { audio, view, bus } = this.deps;
-    view.bounce(animalId);
-    const result = await audio.play(animal.assets.sound, { priority: AUDIO_PRIORITY.normal });
+    view.bounce(itemId);
+    const result = await audio.play(item.exploreKey, { priority: AUDIO_PRIORITY.normal });
     if (this.isDead()) return;
-    bus.emit('explore:tap', { animalId, audio: result.status });
+    bus.emit('explore:tap', { itemId, audio: result.status });
 
     if (result.status === 'played') {
-      view.setPlaying(animalId, true);
+      view.setPlaying(itemId, true);
       void result.done.then(() => {
-        if (!this.isDead()) view.setPlaying(animalId, false);
+        if (!this.isDead()) view.setPlaying(itemId, false);
       });
     } else if (result.status === 'missing' || result.status === 'error') {
-      view.markMissing(animalId);
+      view.markMissing(itemId);
     }
   }
 

@@ -73,7 +73,7 @@
 | RF-043 | Opción «reducir movimiento». Por defecto sigue `prefers-reduced-motion`. | M | Animaciones sustituidas por fundidos. |
 | RF-044 | Resumen de progreso por elemento. | S | Muestra nivel de maestría y rondas jugadas. |
 | RF-045 | Exportar/importar progreso como archivo JSON local. | S | Archivo validado con Zod; importación inválida no altera datos. |
-| RF-046 | Borrar todos los datos con doble confirmación. | M | Tras borrar, `localStorage` no contiene claves `pe:*`. |
+| RF-046 | Borrar todos los datos con doble confirmación. | M | Tras borrar, `localStorage` no contiene claves `pequenos-exploradores:*`. |
 | RF-047 | Información de privacidad legible por adultos. | M | Texto indica «sin datos personales, sin red». |
 | RF-048 | Control de instalación/actualización de la PWA. | S | La actualización solo se aplica desde aquí o al reiniciar la app. |
 
@@ -94,7 +94,7 @@
 |----|-----------|---|------------------------|
 | RF-060 | Catálogo de contenido en JSON validado con Zod en build y en carga. | M | Build falla si hay IDs duplicados o referencias a assets inexistentes. |
 | RF-061 | Estructura de contenido por *locale* (`es` en v1). | S | Añadir un locale no requiere cambios de código. |
-| RF-062 | 15 animales (ampliado desde 10, pendiente de aprobación) y 10 frutas en v1.0. | M | Ver [ASSET-MANIFEST](ASSET-MANIFEST.md). |
+| RF-062 | 15 animales (ampliado desde 10, pendiente de aprobación) y 12 frutas (ampliado desde 10, pendiente de aprobación) en v1.0. | M | Ver [ASSET-MANIFEST](ASSET-MANIFEST.md). |
 
 ### 2.8 PWA
 
@@ -123,7 +123,7 @@
 | RNF-016 | Accesibilidad | Zona de adultos operable con teclado y lector de pantalla. | axe sin violaciones críticas. |
 | RNF-020 | Privacidad | Cero peticiones de red a otros orígenes. | Test e2e que falla ante cualquier request externo. |
 | RNF-021 | Privacidad | CSP estricta. | `default-src 'self'`; sin `unsafe-eval`. |
-| RNF-022 | Privacidad | Solo claves `pe:*` en `localStorage`; sin cookies. | Test e2e. |
+| RNF-022 | Privacidad | Solo claves `pequenos-exploradores:*` en `localStorage`; sin cookies. | Test e2e. |
 | RNF-023 | Seguridad | Importación de JSON hostil no ejecuta código ni rompe el estado. | Test de fuzzing del esquema. |
 | RNF-030 | Compatibilidad | Safari iOS/iPadOS ≥ 16.4, Chrome Android ≥ 110, Chrome/Edge/Firefox/Safari actuales. | Matriz de dispositivos. |
 | RNF-031 | Compatibilidad | Audio: MP3/M4A + OGG con fallback. | Reproduce en toda la matriz. |

@@ -1,4 +1,4 @@
-import type { GuessSummary } from '@domain/index';
+import type { GuessSummary, MemorySummary } from '@domain/index';
 import type { PlayStatus } from '@infra/audio/types';
 import { TypedEmitter } from '@shared/typedEmitter';
 
@@ -19,7 +19,7 @@ export interface GameEvents {
   'game:destroyed': undefined;
   /** Zonas tocables de la escena (coordenadas del canvas): la UI las usa para el acceso por teclado. */
   'layout:targets': { targets: TargetRect[] };
-  'explore:tap': { animalId: string; audio: PlayStatus };
+  'explore:tap': { itemId: string; audio: PlayStatus };
   'guess:question': { index: number; total: number };
   'guess:answer': {
     index: number;
@@ -31,15 +31,17 @@ export interface GameEvents {
     wrongAttempts: number;
   };
   'guess:complete': { summary: GuessSummary };
+  'memory:progress': { matched: number; pairs: number; failed: number };
+  'memory:complete': { summary: MemorySummary };
   /** Órdenes React → Phaser (teclado y lectores de pantalla). */
   'cmd:activate': { id: string };
   'cmd:restart': undefined;
 }
 
-/** Zona tocable expuesta por una escena. `id` es un animal, o `repeat` (repetir el sonido). */
+/** Zona tocable expuesta por una escena. `id` es un animal o una fruta, o `repeat` (repetir el sonido). */
 export interface TargetRect {
   id: string;
-  kind: 'animal' | 'repeat';
+  kind: 'item' | 'repeat';
   x: number;
   y: number;
   width: number;

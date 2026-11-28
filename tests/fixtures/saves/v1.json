@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.1.0",
+  "createdDay": "2026-11-20",
+  "updatedDay": "2026-11-27",
+  "settings": { "masterVolume": 0.4, "animalSounds": true, "narration": false, "music": false },
+  "progress": {
+    "discovered": { "animals": ["dog", "cow"], "fruits": ["apple"] },
+    "levels": {
+      "animals-explore": { "stars": 0, "bestScore": 2, "plays": 1, "completions": 0 },
+      "animals-guess": { "stars": 3, "bestScore": 5, "plays": 2, "completions": 2 },
+      "fruits-explore": { "stars": 0, "bestScore": 1, "plays": 1, "completions": 0 },
+      "fruits-guess": { "stars": 0, "bestScore": 0, "plays": 0, "completions": 0 }
+    }
+  },
+  "achievements": [
+    { "id": "first-discovery", "earnedDay": "2026-11-20" },
+    { "id": "sharp-ears", "earnedDay": "2026-11-27" }
+  ],
+  "stats": { "roundsPlayed": 2, "exploreSessions": 2, "firstTryCorrect": 8, "wrongAttempts": 3 },
+  "recentSessions": [
+    {
+      "kind": "guess",
+      "day": "2026-11-27",
+      "activity": "animals-guess",
+      "stars": 3,
+      "firstTry": 5,
+      "wrong": 0,
+      "total": 5
+    }
+  ]
+}

@@ -82,12 +82,12 @@ source-assets/   (fuera de public: SVG/PSD/WAV originales, no se despliegan)
 | 9 | `donkey` | Burro | «¡Iáaa, iáaa!» | `bray` | Granja |
 | 10 | `frog` | Rana | «¡Croac croac!» | `croak` | Granja |
 | 11 | `lion` | León | «¡Roaaar!» | `roar` | Selva |
-| 12 | `elephant` | Elefante | «¡Pruuu!» | `trumpet` | Selva |
-| 13 | `monkey` | Mono | «¡Uh uh ah ah!» | `chatter` | Selva |
+| 12 | `hen` | Gallina | «¡Coc coc coc!» | `cluck` | Granja |
+| 13 | `wolf` | Lobo | «¡Auuu!» | `howl` | Bosque |
 | 14 | `bee` | Abeja | «¡Bzzz!» | `buzz` | Granja |
 | 15 | `chick` | Pollito | «¡Pío pío!» | `chirp` | Granja |
 
-*Del 11 al 15: añadidos al pedirse un catálogo de 15 animales para «Conoce a los animales» y «¿Quién hace ese sonido?». Son **decisión de contenido pendiente de aprobación** (GDD/REQUIREMENTS decían 10); sus grabaciones también faltan.*
+*Actualización: las grabaciones entregadas incluyen gallina y lobo (no elefante ni mono), así que el catálogo usa esos 15. **Ruta de las onomatopeyas:** `public/assets/audio/animals/onomatopoeia/<id>.mp3` (la clave sigue siendo `an_<id>_onoma`). Del 11 al 15: añadidos al pedirse un catálogo de 15 animales para «Conoce a los animales» y «¿Quién hace ese sonido?». Son **decisión de contenido pendiente de aprobación** (GDD/REQUIREMENTS decían 10); sus grabaciones también faltan.*
 
 *Candidatos v1.1:* búho, serpiente.
 
@@ -108,7 +108,7 @@ Archivos por animal: `an_<id>_onoma.{m4a,ogg}` + `an_<id>_name.{m4a,ogg}` («La 
 | 9 | `lemon` | Limón | yellow | oval | «Encuentra el limón.» | «Encuentra el limón. Es amarillo y muy ácido.» |
 | 10 | `cherry` | Cereza | red | pair | «Encuentra las cerezas.» | «Encuentra las cerezas. Son rojas y van de dos en dos.» |
 
-*Añadida desde las maquetas (C10, pendiente de aprobación):* `mango` (11.ª fruta, ya en el catálogo `content/es/fruits.json`). *Candidatos v1.1:* durazno, kiwi, coco; narración tipo C («Busco algo amarillo y alargado…»).
+*Añadida desde las maquetas (C10, pendiente de aprobación):* `mango` (11.ª fruta) y `kiwi` (12.ª, elegida por tener arte y color distintos de las demás; **pendiente de aprobación**), ya en `content/es/fruits.json`. *Candidatos v1.1:* durazno, coco; narración tipo C («Busco algo amarillo y alargado…»).
 
 Archivos por fruta: `fr_<id>_name` (solo el nombre, para el refuerzo y el cuaderno), `fr_<id>_nA`, `fr_<id>_nB`. Refuerzo al acertar: `fr_<id>_name` + frase de `vo_praise_*`.
 
@@ -126,6 +126,8 @@ Una sola voz cálida, adulta, español neutro, ritmo pausado. Se graban **varian
 | `vo_map_01` | «¿A dónde vamos hoy?» |
 | `vo_round_start_01…03` | «¡Vamos a explorar!» / «¡Empezamos!» / «¡Qué emoción!» |
 | `vo_praise_01…06` | «¡Muy bien!» / «¡Lo lograste!» / «¡Eso es!» / «¡Genial!» / «¡Perfecto!» / «¡Qué bien lo haces!» |
+
+> **Felicitaciones usadas por la pantalla de resultados** (declaradas en `content/es/rewards.json`, MP3 en `public/assets/audio/voice/`): 1 estrella → `vo_praise_02` «¡Lo lograste!»; 2 → `vo_praise_01` «¡Muy bien!»; 3 → `vo_praise_05` «¡Perfecto!»; medalla nueva (o al tocarla en Recompensas) → `vo_praise_04` «¡Genial!». Solo se reutilizan frases ya aprobadas. Las otras dos (`03`, `06`) no se usan todavía y no se piden.
 | `vo_encourage_01…04` | «¡Casi! Escucha otra vez.» / «¡Inténtalo de nuevo!» / «¡Tú puedes!» / «Mira con calma.» |
 | `vo_hint_01…02` | «¡Mira cómo brilla!» / «¡Aquí está!» |
 | `vo_replay_hint_01` | «Toca la oreja para escuchar otra vez.» (solo primera ronda) |

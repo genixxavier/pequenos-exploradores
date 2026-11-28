@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initialSettings, useSettingsStore } from '@state/settingsStore';
+import { useSaveStore } from '@state/saveStore';
 import { useUiStore } from '@state/uiStore';
+import { resetSaveStore } from '../helpers/saveStore';
 import { renderRoute } from '../utils';
 
 // La ruta técnica monta el motor real; en jsdom se sustituye por un stub.
@@ -10,7 +11,7 @@ vi.mock('@game/PhaserGame', () => ({ PhaserGame: () => <div data-testid="game-ho
 
 beforeEach(() => {
   useUiStore.setState({ settingsOpen: false, activeScene: null });
-  useSettingsStore.setState({ ...initialSettings });
+  resetSaveStore();
 });
 
 const SCREENS = [
@@ -22,7 +23,8 @@ const SCREENS = [
   '/play/animals-guess',
   '/play/fruits-explore',
   '/play/fruits-guess',
-  '/play/memory',
+  '/play/animals-memory',
+  '/play/fruits-memory',
   '/results',
   '/rewards',
 ];
@@ -104,18 +106,42 @@ describe('LevelSelectionScreen', () => {
     expect(nodes.map((n) => n.getAttribute('href'))).toEqual([
       `/play/${prefix}-explore`,
       `/play/${prefix}-guess`,
-      '/play/memory',
+      `/play/${prefix}-memory`,
     ]);
     for (const n of nodes) {
       expect(n).not.toHaveAttribute('aria-disabled');
     }
   });
 
-  it('anuncia las estrellas de ejemplo y avisa de que son datos de muestra', () => {
+  it('sin progreso muestra 0 estrellas y ya no hay datos de ejemplo', () => {
     renderRoute('/worlds/animals');
-    expect(screen.getByRole('link', { name: /Explora.*3 de 3 estrellas/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Adivina.*2 de 3 estrellas/ })).toBeInTheDocument();
-    expect(screen.getByText(/Estrellas de ejemplo/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explora.*0 de 3 estrellas/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Adivina.*0 de 3 estrellas/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Estrellas de ejemplo/)).toBeNull();
+  });
+
+  it('las estrellas salen del guardado, por mundo', () => {
+    const s = useSaveStore.getState();
+    const save = s.save;
+    useSaveStore.setState({
+      save: {
+        ...save,
+        progress: {
+          ...save.progress,
+          levels: {
+            ...save.progress.levels,
+            'animals-guess': { stars: 3, bestScore: 5, plays: 1, completions: 1 },
+            'fruits-explore': { stars: 2, bestScore: 8, plays: 1, completions: 0 },
+          },
+        },
+      },
+    });
+    const { unmount } = renderRoute('/worlds/animals');
+    expect(screen.getByRole('link', { name: /Adivina.*3 de 3 estrellas/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explora.*0 de 3 estrellas/ })).toBeInTheDocument();
+    unmount();
+    renderRoute('/worlds/fruits');
+    expect(screen.getByRole('link', { name: /Explora.*2 de 3 estrellas/ })).toBeInTheDocument();
   });
 
   it('un mundo desconocido lleva a la salida segura', () => {
@@ -125,19 +151,23 @@ describe('LevelSelectionScreen', () => {
 });
 
 describe('GameScreen (maqueta, sin lógica)', () => {
-  it.each(['animals-explore', 'animals-guess'])(
-    '%s: hospeda la escena de Phaser y ya no es una maqueta',
-    (activity) => {
-      renderRoute(`/play/${activity}`);
-      expect(screen.getByTestId('activity')).toBeInTheDocument();
-      expect(screen.getByTestId('game-host')).toBeInTheDocument();
-      expect(screen.queryByTestId('placeholder-banner')).toBeNull();
-      expect(screen.getByRole('link', { name: 'Volver' })).toHaveAttribute(
-        'href',
-        '/worlds/animals',
-      );
-    },
-  );
+  it.each([
+    'animals-explore',
+    'animals-guess',
+    'animals-memory',
+    'fruits-explore',
+    'fruits-guess',
+    'fruits-memory',
+  ])('%s: hospeda la escena de Phaser y ya no es una maqueta', (activity) => {
+    renderRoute(`/play/${activity}`);
+    expect(screen.getByTestId('activity')).toBeInTheDocument();
+    expect(screen.getByTestId('game-host')).toBeInTheDocument();
+    expect(screen.queryByTestId('placeholder-banner')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Volver' })).toHaveAttribute(
+      'href',
+      `/worlds/${activity.split('-')[0]}`,
+    );
+  });
 
   it('animals-guess: el título no revela ningún animal', () => {
     renderRoute('/play/animals-guess');
@@ -146,40 +176,18 @@ describe('GameScreen (maqueta, sin lógica)', () => {
     ).toBeInTheDocument();
   });
 
-  it('fruits-guess: «Escuchar pista» visible y 3 frutas sin nombre', () => {
-    renderRoute('/play/fruits-guess');
-    expect(screen.getByRole('button', { name: 'Escuchar pista' })).toHaveTextContent(
-      'Escuchar pista',
-    );
-    expect(screen.getAllByRole('button', { name: /^Opción \d de 3$/ })).toHaveLength(3);
-    expect(screen.queryByText('Manzana')).toBeNull();
+  it.each(['animals', 'fruits'])('%s-memory: título y vuelta al mundo, sin maqueta', (world) => {
+    renderRoute(`/play/${world}-memory`);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Encuentra las parejas' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('placeholder-banner')).toBeNull();
   });
 
-  it('fruits-explore: nombres de frutas con sonido', () => {
-    renderRoute('/play/fruits-explore');
-    expect(screen.getByRole('button', { name: 'Mango' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Escuchar Piña' })).toBeInTheDocument();
-  });
-
-  it('memory: 8 cartas, 2 boca arriba y 6 boca abajo', () => {
+  it('la actividad antigua «memory» ya no existe', () => {
     renderRoute('/play/memory');
-    expect(screen.getByText('Parejas encontradas: 1 de 4')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /boca abajo/ })).toHaveLength(6);
-    expect(screen.getAllByRole('button', { name: /boca arriba/ })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
   });
-
-  it.each(['fruits-explore', 'fruits-guess', 'memory'])(
-    '%s: está identificada como maqueta y enlaza a resultados',
-    (activity) => {
-      renderRoute(`/play/${activity}`);
-      const banner = screen.getByTestId('placeholder-banner');
-      expect(banner).toHaveTextContent('MAQUETA');
-      expect(within(banner).getByRole('link', { name: 'Ver resultados' })).toHaveAttribute(
-        'href',
-        '/results',
-      );
-    },
-  );
 
   it('una actividad desconocida lleva a la salida segura', () => {
     renderRoute('/play/otra');
@@ -187,28 +195,26 @@ describe('GameScreen (maqueta, sin lógica)', () => {
   });
 });
 
-describe('ResultsScreen y RewardsScreen', () => {
-  it('resultados: mensaje, 3 estrellas y dos acciones', () => {
+describe('ResultsScreen y RewardsScreen (sin partidas)', () => {
+  it('resultados sin partida: invita a jugar en lugar de enseñar datos inventados', () => {
     renderRoute('/results');
-    expect(screen.getByRole('heading', { level: 1, name: '¡Lo lograste!' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '3 de 3 estrellas' })).toBeInTheDocument();
-    expect(screen.getByText('¡Eres un gran explorador!')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a jugar' })).toHaveAttribute('href', '/worlds');
-    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/');
+    expect(screen.getByTestId('results-empty')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /estrellas/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Jugar' })).toHaveAttribute('href', '/worlds');
   });
 
-  it('recompensas: ganadas y por descubrir; avisa que es diseño provisional', () => {
+  it('recompensas sin progreso: seis medallas por ganar y 0 estrellas', () => {
     renderRoute('/rewards');
-    const list = screen.getByRole('list', { name: 'Recompensas' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(8);
-    expect(within(list).getAllByLabelText(/Recompensa ganada/)).toHaveLength(4);
-    expect(within(list).getAllByLabelText('Recompensa por descubrir')).toHaveLength(4);
+    const list = screen.getByRole('list', { name: 'Medallas' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(list).getAllByLabelText('Medalla por ganar')).toHaveLength(6);
+    expect(screen.getByLabelText('0 de 18 estrellas')).toBeInTheDocument();
     expect(screen.getByText(/sin maqueta aprobada/)).toBeInTheDocument();
   });
 });
 
 describe('SettingsModal', () => {
-  it('replica la vista 10: 3 interruptores, volumen, reiniciar (deshabilitado) y cerrar', async () => {
+  it('replica la vista 10: 3 interruptores, volumen, reiniciar y cerrar', async () => {
     const user = userEvent.setup();
     renderRoute('/');
     await user.click(screen.getByRole('button', { name: 'Configuración' }));
@@ -218,10 +224,10 @@ describe('SettingsModal', () => {
     expect(within(dialog).getByRole('switch', { name: 'Narraciones' })).toBeChecked();
     expect(within(dialog).getByRole('switch', { name: 'Música ambiental' })).not.toBeChecked();
     expect(within(dialog).getByLabelText('Volumen')).toHaveAttribute('aria-valuetext', '60 %');
-    expect(within(dialog).getByRole('button', { name: 'Reiniciar progreso' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Reiniciar progreso' })).toBeEnabled();
 
     await user.click(within(dialog).getByRole('switch', { name: 'Música ambiental' }));
-    expect(useSettingsStore.getState().music).toBe(true);
+    expect(useSaveStore.getState().save.settings.music).toBe(true);
 
     await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).toBeNull();

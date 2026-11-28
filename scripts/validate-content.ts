@@ -7,7 +7,11 @@ const read = (file: string): unknown =>
   JSON.parse(readFileSync(resolve(process.cwd(), 'content/es', file), 'utf8'));
 
 try {
-  const catalog = parseCatalog({ animals: read('animals.json'), fruits: read('fruits.json') });
+  const catalog = parseCatalog({
+    animals: read('animals.json'),
+    fruits: read('fruits.json'),
+    rewards: read('rewards.json'),
+  });
   process.stdout.write(
     `Catálogo válido: ${catalog.animals.length} animales, ${catalog.fruits.length} frutas.\n`,
   );

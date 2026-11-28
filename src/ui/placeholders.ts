@@ -36,3 +36,13 @@ export const PLACEHOLDER_STARS = { explore: 3, guess: 2, memory: 0 } as const;
 
 /** Etiqueta «Provisional» sobre cada placeholder. Se oculta solo con VITE_HIDE_PLACEHOLDER_TAGS=true. */
 export const SHOW_PLACEHOLDER_TAGS = import.meta.env.VITE_HIDE_PLACEHOLDER_TAGS !== 'true';
+
+/** Arte PROVISIONAL de las seis medallas (emoji). */
+export const MEDAL_GLYPH: Readonly<Record<string, string>> = {
+  'first-discovery': '🐾',
+  'animals-explorer': '🦁',
+  'fruits-explorer': '🍓',
+  'sharp-ears': '👂',
+  'fruit-finder': '🔎',
+  'memory-master': '🧠',
+};

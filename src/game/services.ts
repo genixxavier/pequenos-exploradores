@@ -18,4 +18,10 @@ export interface GameServices {
   reducedMotion?: () => boolean;
 }
 
-export type GameActivity = 'animals-explore' | 'animals-guess';
+export type GameActivity =
+  | 'animals-explore'
+  | 'animals-guess'
+  | 'fruits-explore'
+  | 'fruits-guess'
+  | 'animals-memory'
+  | 'fruits-memory';
