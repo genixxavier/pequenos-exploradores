@@ -1,5 +1,17 @@
+import { INSTRUCTION } from '@content/index';
+import { AUDIO_PRIORITY } from '@shared/audio';
 import { useUiStore } from '@state/uiStore';
-import { ButtonLink, GearIcon, IconButton, PlaceholderArt, PlayIcon, Stage } from '@ui/components';
+import {
+  ButtonLink,
+  GearIcon,
+  IconButton,
+  PlaceholderArt,
+  PlayIcon,
+  SoundButton,
+  Stage,
+} from '@ui/components';
+import { useSoundPlayback } from '@ui/hooks/useSoundPlayback';
+import { useVoiceSequence } from '@ui/hooks/useVoiceSequence';
 import { PLACEHOLDER_ANIMALS, PLACEHOLDER_FRUITS, PLACEHOLDER_GUIDE } from '@ui/placeholders';
 
 const dog = PLACEHOLDER_ANIMALS[0];
@@ -18,6 +30,9 @@ function Tree({ className }: { className: string }) {
 
 export function WelcomeScreen() {
   const openSettings = useUiStore((s) => s.openSettings);
+  const { play, playingKeys, unavailable } = useSoundPlayback();
+  // Si ya hubo un gesto (p. ej. al volver al inicio) saluda sola; si no, el botón de sonido.
+  useVoiceSequence([INSTRUCTION.welcome]);
 
   return (
     <Stage tone="sky">
@@ -34,6 +49,17 @@ export function WelcomeScreen() {
         <Tree className="top-[170px] -left-24 portrait:top-[420px] portrait:-left-32" />
         <Tree className="top-[170px] -right-24 portrait:top-[420px] portrait:-right-32" />
 
+        <div className="absolute top-8 left-8 z-10">
+          <SoundButton
+            size="sm"
+            label="Escuchar la bienvenida"
+            playing={playingKeys.has(INSTRUCTION.welcome)}
+            unavailable={unavailable.has(INSTRUCTION.welcome)}
+            onClick={() => {
+              void play(INSTRUCTION.welcome, { priority: AUDIO_PRIORITY.high });
+            }}
+          />
+        </div>
         <div className="absolute top-8 right-8 z-10">
           <IconButton label="Configuración" onClick={openSettings}>
             <GearIcon />

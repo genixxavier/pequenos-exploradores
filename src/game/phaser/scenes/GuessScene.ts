@@ -2,7 +2,7 @@ import type * as Phaser from 'phaser';
 import { palette } from '@shared/tokens';
 import type { ActivityItem } from '../../activities/content';
 import type { TargetRect } from '../../EventBus';
-import { GuessController, type GuessView } from '../../activities/GuessController';
+import { GuessController, type GuessCues, type GuessView } from '../../activities/GuessController';
 import type { GameServices } from '../../services';
 import { ActivityScene } from '../ActivityScene';
 import { CardSprite, EMOJI_FONT, hex } from '../CardSprite';
@@ -47,6 +47,7 @@ export class GuessScene extends ActivityScene {
     services: GameServices,
     private readonly items: readonly ActivityItem[],
     private readonly border: string,
+    private readonly cues?: GuessCues,
   ) {
     super(key, services);
   }
@@ -104,6 +105,7 @@ export class GuessScene extends ActivityScene {
   protected onReady(): void {
     const rng = this.services.rng ?? Math.random;
     this.controller = new GuessController({
+      ...(this.cues ? { cues: this.cues } : {}),
       items: this.items,
       audio: this.services.audio,
       bus: this.services.bus,

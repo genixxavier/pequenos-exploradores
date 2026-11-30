@@ -20,6 +20,22 @@ export function renderRoute(path: string, available: readonly string[] = []) {
   return { router, ...harness, ...view };
 }
 
+/**
+ * Igual que `renderRoute`, pero con el audio YA desbloqueado (como si el niño hubiera tocado
+ * antes): las voces que arrancan solas al montar la pantalla solo suenan con audio desbloqueado.
+ */
+export async function renderRouteUnlocked(path: string, available: readonly string[] = []) {
+  const harness = createAudioHarness(available);
+  await harness.audio.unlock();
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const view = render(
+    <AudioProvider audio={harness.audio}>
+      <RouterProvider router={router} />
+    </AudioProvider>,
+  );
+  return { router, ...harness, ...view };
+}
+
 /** Renderiza un componente que necesita contexto de router (enlaces). */
 export function renderWithRouter(ui: ReactElement) {
   return render(<MemoryRouter>{ui}</MemoryRouter>);

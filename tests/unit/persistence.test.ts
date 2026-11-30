@@ -134,7 +134,7 @@ describe('persistencia: Zustand ⇄ StorageService', () => {
     boot(store);
     const s = useSaveStore.getState();
     s.discover('fruits', 'mango');
-    s.finishGuess('fruits-guess', summary(4, ['apple', 'kiwi', 'pear', 'mango', 'lemon']));
+    s.finishGuess('fruits-guess', summary(4, ['apple', 'grape', 'pear', 'mango', 'papaya']));
     s.updateSettings({ animalSounds: false });
     live?.flush();
     const before = useSaveStore.getState().save;

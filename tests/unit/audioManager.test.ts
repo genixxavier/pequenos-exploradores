@@ -549,9 +549,9 @@ describe('AudioManager · limpieza (dispose)', () => {
 });
 
 describe('AudioManager con el catálogo real (arnés)', () => {
-  it('registra los 70 MP3 y reproduce la onomatopeya de la vaca por su clave', async () => {
+  it('registra los 71 MP3 y reproduce la onomatopeya de la vaca por su clave', async () => {
     const h = createAudioHarness(['an_cow_onoma']);
-    expect(h.audio.keys()).toHaveLength(70);
+    expect(h.audio.keys()).toHaveLength(71);
     expect(h.audio.keys({ category: 'onomatopoeia' })).toHaveLength(15);
     const r = played(await h.audio.play('an_cow_onoma'));
     expect(r.key).toBe('an_cow_onoma');
@@ -566,6 +566,6 @@ describe('AudioManager con el catálogo real (arnés)', () => {
     expect(h.backend.started).toHaveLength(0);
     const report = await h.audio.preload();
     expect(report.loaded).toEqual(['an_cow_onoma']);
-    expect(report.missing).toHaveLength(69);
+    expect(report.missing).toHaveLength(70);
   });
 });

@@ -57,7 +57,7 @@ fixtures identificados (\`tests/fixtures/audio/FIXTURE_ONLY_*.mp3\`), que **nunc
 | Sonoridad | −16 LUFS integrados, pico real ≤ −1 dBTP |
 | Recorte | Silencio inicial ≤ 50 ms; sin ruido de sala ni respiraciones audibles |
 | Voz | Humana, cálida, ritmo pausado (no TTS). Onomatopeyas expresivas pero inteligibles |
-| Ubicación | \`public/assets/audio/animals/\` o \`public/assets/audio/fruits/\`, nombre = clave + \`.mp3\` |
+| Ubicación | La indicada en cada fila (carpetas \`animals/\`, \`fruits/\`, \`feedback/\`, \`instructions/\`) |
 | Licencia | Cesión de derechos escrita; registrar en \`source-assets/LICENSES.csv\` |
 
 ## Archivos por grabar (${missing.length})

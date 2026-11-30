@@ -295,7 +295,7 @@ describe('seis medallas', () => {
   });
 
   it('primer paso: al descubrir cualquier elemento', () => {
-    const s = engine.discover(fresh(), 'fruits', 'kiwi', DAY);
+    const s = engine.discover(fresh(), 'fruits', 'avocado', DAY);
     expect(ids(s)).toEqual(['first-discovery']);
   });
 

@@ -1,4 +1,6 @@
 import { Link } from 'react-router';
+import { INSTRUCTION } from '@content/index';
+import { useVoiceSequence } from '@ui/hooks/useVoiceSequence';
 import { PlaceholderArt, ScreenHeader, Stage, StarIcon } from '@ui/components';
 import { PLACEHOLDER_ANIMALS, PLACEHOLDER_FRUITS } from '@ui/placeholders';
 
@@ -40,6 +42,7 @@ function WorldCard({ to, label, tone, glyphs }: WorldCardProps) {
 }
 
 export function WorldSelectionScreen() {
+  useVoiceSequence([INSTRUCTION.selectWorld]);
   return (
     <Stage tone="mint">
       <main className="absolute inset-0 flex flex-col">

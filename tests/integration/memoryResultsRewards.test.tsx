@@ -7,7 +7,7 @@ import { useUiStore } from '@state/uiStore';
 import { hostState } from '../helpers/fakeSceneHost';
 import { resetSaveStore } from '../helpers/saveStore';
 import { engine, fresh, guessSummary, memorySummary } from '../helpers/saves';
-import { renderRoute } from '../utils';
+import { renderRoute, renderRouteUnlocked } from '../utils';
 
 vi.mock('@game/PhaserGame', async () => import('../helpers/fakeSceneHost'));
 
@@ -15,7 +15,14 @@ const MEM_KEYS = [
   ...catalog.animals.map((a) => a.assets.sound),
   ...catalog.fruits.map((f) => f.assets.nameVoice),
 ];
-const VOICE = ['vo_praise_01', 'vo_praise_02', 'vo_praise_04', 'vo_praise_05'];
+const VOICE = [
+  'fb_completed',
+  'fb_great-job',
+  'fb_excellent',
+  'fb_amazing',
+  'fb_congratulations',
+  'in_next-level',
+];
 const ALL = [...MEM_KEYS, ...VOICE];
 
 beforeEach(() => {
@@ -181,7 +188,7 @@ describe('ResultsScreen', () => {
     [3, 5],
   ])('muestra %i estrella(s) animadas y su felicitación grabada', async (stars, firstTry) => {
     setResult(engine.recordGuess(fresh(), 'animals-guess', guessSummary(firstTry), '2026-11-27')!);
-    const { backend } = renderRoute('/results', ALL);
+    const { backend } = await renderRouteUnlocked('/results', ALL);
     expect(screen.getByRole('heading', { level: 1, name: '¡Lo lograste!' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: `${stars} de 3 estrellas` })).toBeInTheDocument();
     expect(screen.getByTestId('results')).toHaveAttribute('data-stars', String(stars));
@@ -190,7 +197,7 @@ describe('ResultsScreen', () => {
     expect(filled).toHaveLength(stars);
     expect(document.querySelectorAll('[data-animated="true"]').length).toBeGreaterThan(stars);
 
-    const key = { 1: 'vo_praise_02', 2: 'vo_praise_01', 3: 'vo_praise_05' }[stars as 1 | 2 | 3];
+    const key = { 1: 'fb_completed', 2: 'fb_great-job', 3: 'fb_excellent' }[stars as 1 | 2 | 3];
     await waitFor(() => {
       expect(backend.labelOf(0)).toBe(key);
     });
@@ -237,20 +244,20 @@ describe('ResultsScreen', () => {
 
   it('las medallas nuevas se anuncian y suena la felicitación de medalla tras la de estrellas', async () => {
     setResult(engine.recordGuess(fresh(), 'animals-guess', guessSummary(5), '2026-11-27')!);
-    const { backend } = renderRoute('/results', ALL);
+    const { backend } = await renderRouteUnlocked('/results', ALL);
     const list = screen.getByRole('list', { name: 'Medallas nuevas' });
     expect(within(list).getByLabelText('Medalla nueva: Oído de oro')).toBeInTheDocument();
-    await waitFor(() => {
-      expect(backend.started).toHaveLength(1);
-    });
-    expect(backend.labelOf(0)).toBe('vo_praise_05');
-    act(() => {
-      backend.started[0]?.end();
-    });
-    await waitFor(() => {
-      expect(backend.started).toHaveLength(2);
-    });
-    expect(backend.labelOf(1)).toBe('vo_praise_04');
+    // Secuencia: estrellas → medalla nueva → invitación al siguiente nivel.
+    const sequence = ['fb_excellent', 'fb_congratulations', 'in_next-level'];
+    for (const [i, key] of sequence.entries()) {
+      await waitFor(() => {
+        expect(backend.started).toHaveLength(i + 1);
+      });
+      expect(backend.labelOf(i)).toBe(key);
+      act(() => {
+        backend.started[i]?.end();
+      });
+    }
   });
 
   it('sin medallas nuevas no hay lista de medallas', () => {
@@ -268,7 +275,7 @@ describe('ResultsScreen', () => {
 
   it('al salir se corta la voz', async () => {
     setResult(engine.recordGuess(fresh(), 'animals-guess', guessSummary(5), '2026-11-27')!);
-    const { backend, router } = renderRoute('/results', ALL);
+    const { backend, router } = await renderRouteUnlocked('/results', ALL);
     await waitFor(() => {
       expect(backend.live).toHaveLength(1);
     });
@@ -304,7 +311,7 @@ describe('RewardsScreen', () => {
     expect(screen.getAllByRole('button', { name: /Escuchar felicitación/ })).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Escuchar felicitación: Oído de oro' }));
     await waitFor(() => {
-      expect(backend.labelOf(0)).toBe('vo_praise_04');
+      expect(backend.labelOf(0)).toBe('fb_congratulations');
     });
   });
 

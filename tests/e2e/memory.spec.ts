@@ -181,7 +181,7 @@ test.describe('resultados, felicitación grabada y animación', () => {
     test.setTimeout(120_000);
     await seedAndOpenResults(page);
     const stars = Number(await page.getByTestId('results').getAttribute('data-stars'));
-    const praise = { 1: 'vo_praise_02', 2: 'vo_praise_01', 3: 'vo_praise_05' }[stars as 1 | 2 | 3];
+    const praise = { 1: 'fb_completed', 2: 'fb_great-job', 3: 'fb_excellent' }[stars as 1 | 2 | 3];
     await expect.poll(async () => (await playedKeys2(page)).includes(praise)).toBe(true);
 
     const filled = page.locator('[data-filled="true"][data-animated="true"]');
@@ -324,7 +324,7 @@ test.describe('progreso, repetición de partidas y recompensas', () => {
     await page.getByRole('button', { name: 'Escuchar felicitación: Gran memoria' }).click();
     await waitSources(page, before + 1);
     const src = (await readSpy(page)).sources.at(-1)!;
-    expect(matchesFixture(src, fixtureFor('vo_praise_04'))).toBe(true);
+    expect(matchesFixture(src, fixtureFor('fb_congratulations'))).toBe(true);
   });
 
   test('reiniciar el progreso borra estrellas y medallas de memoria y recompensas', async ({

@@ -1,4 +1,5 @@
 import type { Catalog } from '@content/catalog';
+import { FEEDBACK, INSTRUCTION, instructionKeyForActivity } from '@content/rewards';
 import { fruitGlyphOf, glyphOf } from '@shared/placeholderArt';
 
 /**
@@ -55,5 +56,10 @@ export const fruitItems = (catalog: Catalog): ActivityItem[] =>
  */
 export function audioKeysForActivity(catalog: Catalog, activity: string): string[] {
   const items = activity.startsWith('fruits') ? fruitItems(catalog) : animalItems(catalog);
-  return [...new Set(items.flatMap((i) => [i.exploreKey, i.promptKey, ...i.rewardKeys]))];
+  const cues = [instructionKeyForActivity(activity)];
+  if (activity.endsWith('-guess'))
+    cues.push(FEEDBACK.correct, FEEDBACK.retry, INSTRUCTION.listenAgain);
+  return [
+    ...new Set([...cues, ...items.flatMap((i) => [i.exploreKey, i.promptKey, ...i.rewardKeys])]),
+  ];
 }

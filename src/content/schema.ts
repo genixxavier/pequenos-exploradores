@@ -28,7 +28,7 @@ export const SOUND_FAMILIES = [
   'chirp',
 ] as const;
 export const HABITATS = ['farm', 'jungle', 'forest', 'sea'] as const;
-export const FRUIT_COLORS = ['red', 'yellow', 'orange', 'green', 'purple'] as const;
+export const FRUIT_COLORS = ['red', 'yellow', 'orange', 'green', 'purple', 'brown'] as const;
 export const FRUIT_SHAPES = [
   'round',
   'long',
@@ -74,7 +74,8 @@ export const FruitSchema = z.strictObject({
   assets: z.strictObject({
     image: text,
     nameVoice: text,
-    narrations: z.array(NarrationSchema).min(2),
+    /** La narración A («Encuentra el …») es obligatoria; la B (con pista) es opcional. */
+    narrations: z.array(NarrationSchema).min(1),
   }),
   script: z.strictObject({ name: text }),
 });
@@ -88,16 +89,16 @@ const fileOf = <T extends z.ZodType>(item: T) =>
 
 const medalId = z.enum(MEDAL_IDS);
 
-/** Medallas (nombre visible) y felicitaciones grabadas de voz general (ASSET-MANIFEST §6.1). */
+/** Medallas (nombre visible), feedback e instrucciones grabadas (carpetas feedback/ e instructions/). */
 export const RewardsFileSchema = z.strictObject({
   schemaVersion: z.literal(1),
   locale: z.literal('es'),
   medals: z.array(z.strictObject({ id: medalId, name: text.max(40), description: text.max(120) })),
-  praise: z.array(
-    z.strictObject({
-      key: z.string().regex(/^vo_praise_\d{2}$/, 'clave vo_praise_NN'),
-      script: text,
-    }),
+  feedback: z.array(
+    z.strictObject({ key: z.string().regex(/^fb_[a-z-]+$/, 'clave fb_<nombre>'), script: text }),
+  ),
+  instructions: z.array(
+    z.strictObject({ key: z.string().regex(/^in_[a-z-]+$/, 'clave in_<nombre>'), script: text }),
   ),
 });
 
@@ -199,10 +200,10 @@ export const CatalogSchema = z
       }
       addKey(f.assets.nameVoice, [...base, 'nameVoice']);
       const types = new Set(f.assets.narrations.map((n) => n.type));
-      if (!types.has('A') || !types.has('B')) {
+      if (!types.has('A')) {
         ctx.addIssue({
           code: 'custom',
-          message: 'cada fruta necesita narración A y B',
+          message: 'cada fruta necesita al menos la narración A',
           path: [...base, 'narrations'],
           input: [...types],
         });
@@ -230,9 +231,10 @@ export const CatalogSchema = z
         input: medalIds,
       });
     }
-    cat.rewards.praise.forEach((p, i) => {
-      addKey(p.key, ['rewards', 'praise', i, 'key']);
-    });
+    for (const group of ['feedback', 'instructions'] as const)
+      cat.rewards[group].forEach((p, i) => {
+        addKey(p.key, ['rewards', group, i, 'key']);
+      });
 
     // Distractores suficientes para el nivel 1 de animales: ≥ 3 familias sonoras distintas.
     if (new Set(cat.animals.items.map((a) => a.soundFamily)).size < 3) {

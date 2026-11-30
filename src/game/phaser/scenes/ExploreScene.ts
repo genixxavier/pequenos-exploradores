@@ -20,6 +20,7 @@ export class ExploreScene extends ActivityScene {
     services: GameServices,
     private readonly items: readonly ActivityItem[],
     private readonly border: string,
+    private readonly introKey?: string,
   ) {
     super(key, services);
   }
@@ -70,6 +71,7 @@ export class ExploreScene extends ActivityScene {
     };
     this.controller = new ExploreController({
       items: this.items,
+      ...(this.introKey ? { introKey: this.introKey } : {}),
       audio: this.services.audio,
       bus: this.services.bus,
       view,
@@ -79,6 +81,7 @@ export class ExploreScene extends ActivityScene {
         void this.controller?.tap(id);
       }),
     );
+    this.controller.start();
   }
 
   protected onShutdown(): void {

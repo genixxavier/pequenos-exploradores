@@ -16,14 +16,14 @@ const fruits = fruitItems(catalog);
 const animals = animalItems(catalog);
 
 describe('catálogo inicial de 12 frutas', () => {
-  it('tiene 12 frutas, con nombre, narraciones A y B y arte distinto cada una', () => {
+  it('tiene 12 frutas, con nombre, narración A y arte distinto cada una', () => {
     expect(catalog.fruits).toHaveLength(12);
-    expect(catalog.fruitById('kiwi')?.name).toBe('Kiwi');
+    expect(catalog.fruitById('avocado')?.name).toBe('Aguacate');
+    expect(catalog.fruitById('kiwi')).toBeUndefined(); // sin grabaciones: ya no está
     expect(new Set(fruits.map((f) => f.glyph)).size).toBe(12);
     expect(fruits.map((f) => f.glyph)).not.toContain('❔');
     expect(Object.keys(FRUIT_GLYPH).sort()).toEqual(catalog.fruits.map((f) => f.id).sort());
-    for (const f of catalog.fruits)
-      expect(f.assets.narrations.map((n) => n.type).sort()).toEqual(['A', 'B']);
+    for (const f of catalog.fruits) expect(f.assets.narrations.map((n) => n.type)).toEqual(['A']);
   });
 
   it('las narraciones A siguen el guion «Encuentra el/la …» (sin lenguaje negativo)', () => {
@@ -65,7 +65,7 @@ describe('adaptadores de contenido (un motor, dos mundos)', () => {
 
   it('las frutas no declaran ningún audio de categoría onomatopeya', () => {
     const fruitAssets = buildAudioManifest(catalog).filter((a) => a.key.startsWith('fr_'));
-    expect(fruitAssets).toHaveLength(36);
+    expect(fruitAssets).toHaveLength(24);
     expect(fruitAssets.every((a) => a.category === 'narration')).toBe(true);
   });
 });
@@ -114,25 +114,52 @@ describe('el mismo dominio genera partidas de frutas', () => {
 describe('precarga por actividad', () => {
   const declared = new Set(buildAudioManifest(catalog).map((a) => a.key));
 
-  it('animales: solo onomatopeyas y nombres de animales (30), todas declaradas', () => {
-    for (const activity of ['animals-explore', 'animals-guess', 'animals-memory']) {
+  it.each(['animals-explore', 'animals-guess', 'animals-memory'])(
+    '%s: solo sus grabaciones (30 de animales + voces de apoyo), todas declaradas',
+    (activity) => {
       const keys = audioKeysForActivity(catalog, activity);
-      expect(keys).toHaveLength(30);
-      expect(keys.every((k) => k.startsWith('an_') && declared.has(k))).toBe(true);
-    }
+      expect(keys.filter((k) => k.startsWith('an_'))).toHaveLength(30);
+      expect(keys.some((k) => k.startsWith('fr_'))).toBe(false);
+      expect(keys.every((k) => declared.has(k))).toBe(true);
+    },
+  );
+
+  it.each(['fruits-explore', 'fruits-guess', 'fruits-memory'])(
+    '%s: solo nombres y «Encuentra…» de frutas (24) + voces de apoyo, sin onomatopeyas',
+    (activity) => {
+      const keys = audioKeysForActivity(catalog, activity);
+      expect(keys.filter((k) => k.startsWith('fr_'))).toHaveLength(24);
+      expect(keys.some((k) => k.startsWith('an_'))).toBe(false);
+      expect(keys.every((k) => declared.has(k))).toBe(true);
+    },
+  );
+
+  it('cada actividad precarga su instrucción; «adivina» además el feedback', () => {
+    expect(audioKeysForActivity(catalog, 'animals-explore')).toContain('in_animals-explore');
+    expect(audioKeysForActivity(catalog, 'fruits-explore')).toContain('in_fruits-explore');
+    expect(audioKeysForActivity(catalog, 'animals-memory')).toContain('in_memory');
+    expect(audioKeysForActivity(catalog, 'fruits-memory')).toContain('in_memory');
+    const guess = audioKeysForActivity(catalog, 'fruits-guess');
+    for (const k of ['in_fruits-guess', 'fb_correct', 'fb_retry', 'in_listen-again'])
+      expect(guess).toContain(k);
+    expect(audioKeysForActivity(catalog, 'fruits-explore')).not.toContain('fb_correct');
   });
 
-  it('frutas: solo nombres y narración A (24); sin onomatopeyas ni felicitaciones', () => {
-    for (const activity of ['fruits-explore', 'fruits-guess', 'fruits-memory']) {
-      const keys = audioKeysForActivity(catalog, activity);
-      expect(keys).toHaveLength(24);
-      expect(keys.every((k) => k.startsWith('fr_') && declared.has(k))).toBe(true);
-    }
-  });
-
-  it('es mucho menos que las 70 grabaciones del catálogo y no repite claves', () => {
+  it('es mucho menos que todo el catálogo y no repite claves', () => {
     const keys = audioKeysForActivity(catalog, 'animals-guess');
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys.length).toBeLessThan(declared.size / 2);
+  });
+});
+
+describe('rutas de los archivos entregados', () => {
+  it('cada clave declarada apunta al MP3 entregado en su carpeta', () => {
+    const byKey = new Map(buildAudioManifest(catalog, '/').map((a) => [a.key, a.url]));
+    expect(byKey.get('an_cow_onoma')).toBe('/assets/audio/animals/onomatopoeia/cow.mp3');
+    expect(byKey.get('fr_grape_name')).toBe('/assets/audio/fruits/grape-name.mp3');
+    expect(byKey.get('fr_grape_nA')).toBe('/assets/audio/fruits/find-grape.mp3');
+    expect(byKey.get('fb_great-job')).toBe('/assets/audio/feedback/great-job.mp3');
+    expect(byKey.get('in_select-world')).toBe('/assets/audio/instructions/select-world.mp3');
+    expect(byKey.get('in_memory')).toBe('/assets/audio/instructions/memory.mp3');
   });
 });

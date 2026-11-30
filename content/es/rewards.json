@@ -33,10 +33,76 @@
       "description": "Gana el juego de memoria con tres estrellas."
     }
   ],
-  "praise": [
-    { "key": "vo_praise_01", "script": "¡Muy bien!" },
-    { "key": "vo_praise_02", "script": "¡Lo lograste!" },
-    { "key": "vo_praise_04", "script": "¡Genial!" },
-    { "key": "vo_praise_05", "script": "¡Perfecto!" }
+  "feedback": [
+    {
+      "key": "fb_amazing",
+      "script": "¡Increíble!"
+    },
+    {
+      "key": "fb_completed",
+      "script": "¡Lo completaste!"
+    },
+    {
+      "key": "fb_congratulations",
+      "script": "¡Felicidades!"
+    },
+    {
+      "key": "fb_correct",
+      "script": "¡Correcto!"
+    },
+    {
+      "key": "fb_excellent",
+      "script": "¡Excelente!"
+    },
+    {
+      "key": "fb_great-job",
+      "script": "¡Buen trabajo!"
+    },
+    {
+      "key": "fb_retry",
+      "script": "¡Inténtalo de nuevo!"
+    }
+  ],
+  "instructions": [
+    {
+      "key": "in_welcome",
+      "script": "¡Hola, explorador! ¡Vamos a descubrir cosas!"
+    },
+    {
+      "key": "in_select-world",
+      "script": "¿Qué quieres explorar?"
+    },
+    {
+      "key": "in_animals-explore",
+      "script": "Toca los animales para escucharlos."
+    },
+    {
+      "key": "in_animals-guess",
+      "script": "Escucha el sonido y toca el animal que lo hace."
+    },
+    {
+      "key": "in_fruits-explore",
+      "script": "Toca las frutas para escuchar su nombre."
+    },
+    {
+      "key": "in_fruits-guess",
+      "script": "Escucha y toca la fruta que te pido."
+    },
+    {
+      "key": "in_memory",
+      "script": "Encuentra las parejas."
+    },
+    {
+      "key": "in_listen-again",
+      "script": "Escucha otra vez."
+    },
+    {
+      "key": "in_next-level",
+      "script": "¡Vamos al siguiente nivel!"
+    },
+    {
+      "key": "in_goodbye",
+      "script": "¡Hasta pronto!"
+    }
   ]
 }

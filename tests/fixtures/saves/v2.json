@@ -12,7 +12,7 @@
   "progress": {
     "discovered": {
       "animals": ["dog", "cow"],
-      "fruits": ["apple", "kiwi"]
+      "fruits": ["apple", "grape"]
     },
     "levels": {
       "animals-explore": {

@@ -38,6 +38,8 @@ export interface MemoryDeps {
   matchMs?: number;
   /** Pausa tras la última pareja antes de mostrar el final. */
   finishMs?: number;
+  /** Instrucción grabada al entrar (se corta si el niño descubre una carta). */
+  introKey?: string;
 }
 
 export const MISMATCH_MS = 1100;
@@ -74,6 +76,10 @@ export class MemoryController {
 
   start(): void {
     this.present();
+    const { introKey, audio } = this.deps;
+    // Sin gesto previo no se intenta sonar (no se crea el AudioContext antes de tiempo).
+    if (introKey && audio.state === 'unlocked')
+      void audio.play(introKey, { priority: AUDIO_PRIORITY.normal });
   }
 
   restart(): void {

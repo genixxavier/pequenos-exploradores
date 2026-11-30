@@ -19,9 +19,12 @@
 ```
 public/assets/
 ├─ audio/
-│  ├─ animals/   an_<id>_onoma.{m4a,ogg}   an_<id>_name.{m4a,ogg}
-│  ├─ fruits/    fr_<id>_name.*  fr_<id>_nA.*  fr_<id>_nB.*  (fr_<id>_nC.* en v1.1)
-│  ├─ voice/     vo_<categoria>_<nn>.*
+│  ├─ animals/onomatopoeia/  <id>.mp3            (clave an_<id>_onoma)  ← entregado
+│  ├─ animals/               an_<id>_name.mp3     (nombre hablado)       ← PENDIENTE
+│  ├─ fruits/    <id>-name.mp3  find-<id>.mp3      (claves fr_<id>_name / fr_<id>_nA) ← entregado
+│  ├─ feedback/  amazing · completed · congratulations · correct · excellent · great-job · retry  (fb_<nombre>) ← entregado
+│  ├─ instructions/ animals-explore · animals-guess · fruits-explore · fruits-guess · memory · listen-again
+│  │             · next-level · select-world · welcome · goodbye  (in_<nombre>) ← entregado
 │  ├─ sfx/       sfx_<nombre>.*
 │  └─ music/     mu_<nombre>.*
 ├─ img/
@@ -93,24 +96,25 @@ source-assets/   (fuera de public: SVG/PSD/WAV originales, no se despliegan)
 
 Archivos por animal: `an_<id>_onoma.{m4a,ogg}` + `an_<id>_name.{m4a,ogg}` («La vaca»). Imagen: `animals/<id>` en atlas `farm`.
 
-### 5.2 Frutas (10)
+### 5.2 Frutas (12)
 
-| Orden | ID | Nombre | Color | Forma | Narración A (nombre) | Narración B (nombre + pista) |
-|------:|----|--------|-------|-------|----------------------|------------------------------|
-| 1 | `apple` | Manzana | red | round | «Encuentra la manzana.» | «Encuentra la manzana. Es roja y redonda.» |
-| 2 | `banana` | Plátano | yellow | long | «Encuentra el plátano.» | «Encuentra el plátano. Es amarillo y alargado.» |
-| 3 | `orange` | Naranja | orange | round | «Encuentra la naranja.» | «Encuentra la naranja. Es naranja y redonda.» |
-| 4 | `strawberry` | Fresa | red | heart | «Encuentra la fresa.» | «Encuentra la fresa. Es roja y tiene puntitos.» |
-| 5 | `grapes` | Uvas | purple | cluster | «Encuentra las uvas.» | «Encuentra las uvas. Son moradas y vienen en racimo.» |
-| 6 | `watermelon` | Sandía | green | halfmoon | «Encuentra la sandía.» | «Encuentra la sandía. Es verde por fuera y roja por dentro.» |
-| 7 | `pear` | Pera | green | pear | «Encuentra la pera.» | «Encuentra la pera. Es verde y tiene forma de gota.» |
-| 8 | `pineapple` | Piña | yellow | oval | «Encuentra la piña.» | «Encuentra la piña. Tiene hojas verdes arriba.» |
-| 9 | `lemon` | Limón | yellow | oval | «Encuentra el limón.» | «Encuentra el limón. Es amarillo y muy ácido.» |
-| 10 | `cherry` | Cereza | red | pair | «Encuentra las cerezas.» | «Encuentra las cerezas. Son rojas y van de dos en dos.» |
+| Orden | ID | Nombre | Color | Forma | Nombre hablado | Narración A («Encuentra la …») |
+|------:|----|--------|-------|-------|----------------|-------------------------------|
+| 1 | `apple` | Manzana | red | round | `fruits/apple-name.mp3` | `fruits/find-apple.mp3` |
+| 2 | `banana` | Plátano | yellow | long | `fruits/banana-name.mp3` | `fruits/find-banana.mp3` |
+| 3 | `orange` | Naranja | orange | round | `fruits/orange-name.mp3` | `fruits/find-orange.mp3` |
+| 4 | `strawberry` | Fresa | red | heart | `fruits/strawberry-name.mp3` | `fruits/find-strawberry.mp3` |
+| 5 | `grape` | Uva | purple | cluster | `fruits/grape-name.mp3` | `fruits/find-grape.mp3` |
+| 6 | `watermelon` | Sandía | green | halfmoon | `fruits/watermelon-name.mp3` | `fruits/find-watermelon.mp3` |
+| 7 | `pear` | Pera | green | pear | `fruits/pear-name.mp3` | `fruits/find-pear.mp3` |
+| 8 | `pineapple` | Piña | yellow | oval | `fruits/pineapple-name.mp3` | `fruits/find-pineapple.mp3` |
+| 9 | `mango` | Mango | orange | oval | `fruits/mango-name.mp3` | `fruits/find-mango.mp3` |
+| 10 | `papaya` | Papaya | orange | oval | `fruits/papaya-name.mp3` | `fruits/find-papaya.mp3` |
+| 11 | `avocado` | Aguacate | green | pear | `fruits/avocado-name.mp3` | `fruits/find-avocado.mp3` |
+| 12 | `coconut` | Coco | brown | round | `fruits/coconut-name.mp3` | `fruits/find-coconut.mp3` |
 
-*Añadida desde las maquetas (C10, pendiente de aprobación):* `mango` (11.ª fruta) y `kiwi` (12.ª, elegida por tener arte y color distintos de las demás; **pendiente de aprobación**), ya en `content/es/fruits.json`. *Candidatos v1.1:* durazno, coco; narración tipo C («Busco algo amarillo y alargado…»).
+*Las 12 frutas son las de las grabaciones entregadas (2026-11-29). **No hay** grabaciones de limón, cereza ni kiwi (se retiraron del catálogo) ni narración B (con pista): la B pasa a opcional.* Archivos por fruta: `fr_<id>_name` → `fruits/<id>-name.mp3` y `fr_<id>_nA` → `fruits/find-<id>.mp3` («Encuentra la …», texto por verificar). Al acertar suena `fb_correct` y el nombre de la fruta.
 
-Archivos por fruta: `fr_<id>_name` (solo el nombre, para el refuerzo y el cuaderno), `fr_<id>_nA`, `fr_<id>_nB`. Refuerzo al acertar: `fr_<id>_name` + frase de `vo_praise_*`.
 
 > Nota: dos frutas pueden compartir color o forma (p. ej. plátano y limón: amarillo). Las pistas de narración deben distinguir **dentro del conjunto desbloqueado**; la lógica de distractores (DATA-MODEL §6.3) evita mezclarlas cuando hay alternativas.
 

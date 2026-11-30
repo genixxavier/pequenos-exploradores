@@ -1,8 +1,6 @@
-import { useEffect } from 'react';
-import { catalog, MEDAL_PRAISE_KEY, praiseKeyForStars } from '@content/index';
-import { AUDIO_PRIORITY } from '@shared/audio';
+import { catalog, nextActivityPath, resultAudioKeys } from '@content/index';
 import { rewards, useSaveStore } from '@state/saveStore';
-import { useAudio } from '@ui/audio/AudioProvider';
+import { useVoiceSequence } from '@ui/hooks/useVoiceSequence';
 import {
   ButtonLink,
   Confetti,
@@ -22,26 +20,7 @@ import { MEDAL_GLYPH } from '@ui/placeholders';
  */
 export function ResultsScreen() {
   const result = useSaveStore((s) => s.lastResult);
-  const audio = useAudio();
-
-  useEffect(() => {
-    if (!result) return;
-    let cancelled = false;
-    const stopped = (): boolean => cancelled;
-    void (async () => {
-      const key = praiseKeyForStars(result.stars);
-      if (key) {
-        const played = await audio.play(key, { priority: AUDIO_PRIORITY.high });
-        if (played.status === 'played') await played.done;
-      }
-      if (!stopped() && result.medals.length > 0)
-        await audio.play(MEDAL_PRAISE_KEY, { priority: AUDIO_PRIORITY.high });
-    })();
-    return () => {
-      cancelled = true;
-      audio.stopChannel('voice');
-    };
-  }, [result, audio]);
+  useVoiceSequence(result ? resultAudioKeys(result) : []);
 
   if (!result) {
     return (
@@ -125,10 +104,13 @@ export function ResultsScreen() {
           >
             Volver a jugar
           </ButtonLink>
+          <ButtonLink to={nextActivityPath(result.activity)} tone="sound" size="lg">
+            Siguiente nivel
+          </ButtonLink>
           <ButtonLink to="/rewards" tone="soft" size="lg">
             Mis medallas
           </ButtonLink>
-          <ButtonLink to="/" tone="sound" size="lg" icon={<HomeIcon className="text-[56px]" />}>
+          <ButtonLink to="/" tone="white" size="lg" icon={<HomeIcon className="text-[56px]" />}>
             Ir al inicio
           </ButtonLink>
         </div>

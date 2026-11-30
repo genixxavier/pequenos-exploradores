@@ -29,14 +29,14 @@ export const FRUIT_GLYPH: Readonly<Record<string, string>> = {
   banana: '🍌',
   orange: '🍊',
   strawberry: '🍓',
-  grapes: '🍇',
+  grape: '🍇',
   watermelon: '🍉',
   pear: '🍐',
   pineapple: '🍍',
-  lemon: '🍋',
-  cherry: '🍒',
   mango: '🥭',
-  kiwi: '🥝',
+  papaya: '🍈', // provisional: no hay emoji de papaya
+  avocado: '🥑',
+  coconut: '🥥',
 };
 
 export const fruitGlyphOf = (id: string): string => FRUIT_GLYPH[id] ?? '❔';

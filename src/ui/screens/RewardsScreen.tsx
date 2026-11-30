@@ -1,4 +1,4 @@
-import { catalog, MEDAL_PRAISE_KEY } from '@content/index';
+import { catalog, FEEDBACK } from '@content/index';
 import { AUDIO_PRIORITY } from '@shared/audio';
 import { rewards, useSaveStore } from '@state/saveStore';
 import { useAudio } from '@ui/audio/AudioProvider';
@@ -58,7 +58,7 @@ export function RewardsScreen() {
                     type="button"
                     aria-label={`Escuchar felicitación: ${name}`}
                     onClick={() => {
-                      void audio.play(MEDAL_PRAISE_KEY, { priority: AUDIO_PRIORITY.high });
+                      void audio.play(FEEDBACK.congratulations, { priority: AUDIO_PRIORITY.high });
                     }}
                     className="focus-ring rounded-card flex size-full flex-col items-center justify-center gap-1"
                   >

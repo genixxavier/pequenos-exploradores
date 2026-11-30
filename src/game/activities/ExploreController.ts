@@ -21,6 +21,8 @@ export interface ExploreDeps {
   bus: GameEventBus;
   view: ExploreView;
   now?: () => number;
+  /** Instrucción grabada al entrar (se corta si el niño toca algo). */
+  introKey?: string;
 }
 
 /** Lógica de «Conoce …» (animales o frutas): tocar → grabación del elemento + animación. Sin Phaser. */
@@ -37,6 +39,14 @@ export class ExploreController {
 
   constructor(private readonly deps: ExploreDeps) {
     this.now = deps.now ?? Date.now;
+  }
+
+  /** Reproduce la instrucción de la actividad (prioridad normal: un toque la interrumpe). */
+  start(): void {
+    const { introKey, audio } = this.deps;
+    // Sin gesto previo no se intenta sonar (no se crea el AudioContext antes de tiempo).
+    if (introKey && audio.state === 'unlocked')
+      void audio.play(introKey, { priority: AUDIO_PRIORITY.normal });
   }
 
   async tap(itemId: string): Promise<void> {

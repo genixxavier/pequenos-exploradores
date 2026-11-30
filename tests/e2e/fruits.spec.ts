@@ -20,28 +20,28 @@ const FRUITS = [
   'banana',
   'orange',
   'strawberry',
-  'grapes',
+  'grape',
   'watermelon',
   'pear',
   'pineapple',
-  'lemon',
-  'cherry',
   'mango',
-  'kiwi',
+  'papaya',
+  'avocado',
+  'coconut',
 ];
 const NAMES = [
   'Manzana',
   'Plátano',
   'Naranja',
   'Fresa',
-  'Uvas',
+  'Uva',
   'Sandía',
   'Pera',
   'Piña',
-  'Limón',
-  'Cereza',
   'Mango',
-  'Kiwi',
+  'Papaya',
+  'Aguacate',
+  'Coco',
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -108,10 +108,10 @@ test.describe('FruitsExploreScene', () => {
     });
     await open(page, '/play/fruits-explore');
     await waitScene(page, SCENES.fruitsExplore);
-    await tap(page, 'kiwi');
+    await tap(page, 'coconut');
     await waitSources(page, 1);
     const keys = (await playedKeys(page)).filter(Boolean);
-    expect(keys).toEqual(['fr_kiwi_name']);
+    expect(keys).toEqual(['fr_coconut_name']);
   });
 
   test('sin grabaciones, tocar una fruta no suena y declara el audio faltante', async ({
@@ -134,11 +134,11 @@ test.describe('FruitsExploreScene', () => {
   test('teclado: Enter sobre una fruta reproduce su nombre', async ({ page }) => {
     await open(page, '/play/fruits-explore');
     await waitScene(page, SCENES.fruitsExplore);
-    const kiwi = page.getByRole('button', { name: 'Escuchar Kiwi' });
-    await kiwi.focus();
+    const coco = page.getByRole('button', { name: 'Escuchar Coco' });
+    await coco.focus();
     await page.keyboard.press('Enter');
     await waitSources(page, 1);
-    expect(matchesFixture((await readSpy(page)).sources[0]!, fixtureFor('fr_kiwi_name'))).toBe(
+    expect(matchesFixture((await readSpy(page)).sources[0]!, fixtureFor('fr_coconut_name'))).toBe(
       true,
     );
   });

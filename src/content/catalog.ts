@@ -16,7 +16,8 @@ export interface Catalog {
   fruitById: (id: string) => Fruit | undefined;
   /** Medallas (nombre visible) y felicitaciones grabadas. */
   medals: RewardsFile['medals'];
-  praise: RewardsFile['praise'];
+  feedback: RewardsFile['feedback'];
+  instructions: RewardsFile['instructions'];
 }
 
 /** Valida los datos crudos y construye el catálogo inmutable. Lanza `CatalogError` si no son válidos. */
@@ -43,20 +44,34 @@ export function parseCatalog(raw: {
     animalById: (id) => animalMap.get(id),
     fruitById: (id) => fruitMap.get(id),
     medals: result.data.rewards.medals,
-    praise: result.data.rewards.praise,
+    feedback: result.data.rewards.feedback,
+    instructions: result.data.rewards.instructions,
   };
 }
 
 /**
- * URL de un MP3 a partir de su clave. Las onomatopeyas de animales son los archivos entregados
- * por animal: `animals/onomatopoeia/<id>.mp3` (la clave sigue siendo `an_<id>_onoma`).
+ * URL de un MP3 a partir de su clave. La clave es estable (`an_<id>_onoma`, `fr_<id>_name`…); la
+ * RUTA sigue los archivos entregados:
+ *  - `an_<id>_onoma` → `animals/onomatopoeia/<id>.mp3`
+ *  - `fr_<id>_name`  → `fruits/<id>-name.mp3`
+ *  - `fr_<id>_nA`    → `fruits/find-<id>.mp3` («Encuentra la …»)
+ *  - `fb_<nombre>`   → `feedback/<nombre>.mp3`
+ *  - `in_<nombre>`   → `instructions/<nombre>.mp3`
  */
 export function audioUrl(key: string, baseUrl: string): string {
-  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const onoma = /^an_(.+)_onoma$/.exec(key);
-  if (onoma?.[1]) return `${base}assets/audio/animals/onomatopoeia/${onoma[1]}.mp3`;
-  const folder = key.startsWith('an_') ? 'animals' : key.startsWith('vo_') ? 'voice' : 'fruits';
-  return `${base}assets/audio/${folder}/${key}.mp3`;
+  const base = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}assets/audio/`;
+  const rules: [RegExp, (m: RegExpExecArray) => string][] = [
+    [/^an_(.+)_onoma$/, (m) => `animals/onomatopoeia/${m[1] ?? ''}.mp3`],
+    [/^fr_(.+)_name$/, (m) => `fruits/${m[1] ?? ''}-name.mp3`],
+    [/^fr_(.+)_nA$/, (m) => `fruits/find-${m[1] ?? ''}.mp3`],
+    [/^fb_(.+)$/, (m) => `feedback/${m[1] ?? ''}.mp3`],
+    [/^in_(.+)$/, (m) => `instructions/${m[1] ?? ''}.mp3`],
+  ];
+  for (const [re, path] of rules) {
+    const m = re.exec(key);
+    if (m) return `${base}${path(m)}`;
+  }
+  return `${base}${key.startsWith('an_') ? 'animals' : 'fruits'}/${key}.mp3`;
 }
 
 /** Recursos de audio que declara el catálogo (para `AudioManager.register`). */
@@ -92,7 +107,7 @@ export function buildAudioManifest(catalog: Catalog, baseUrl = '/'): AudioAsset[
       });
     }
   }
-  for (const p of catalog.praise) {
+  for (const p of [...catalog.feedback, ...catalog.instructions]) {
     assets.push({
       key: p.key,
       url: audioUrl(p.key, baseUrl),
@@ -114,6 +129,6 @@ export function recordingScripts(catalog: Catalog): Map<string, string> {
     scripts.set(f.assets.nameVoice, f.script.name);
     for (const n of f.assets.narrations) scripts.set(n.voice, n.script);
   }
-  for (const p of catalog.praise) scripts.set(p.key, p.script);
+  for (const p of [...catalog.feedback, ...catalog.instructions]) scripts.set(p.key, p.script);
   return scripts;
 }

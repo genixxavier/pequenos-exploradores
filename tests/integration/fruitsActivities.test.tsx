@@ -42,7 +42,7 @@ describe('FruitsExplore: UI → EventBus → controlador → AudioManager', () =
         expect(backend.started).toHaveLength(1);
       });
       expect(backend.labelOf(0)).toBe(`fr_${id}_name`);
-      expect(net.calls).toContain(`/assets/audio/fruits/fr_${id}_name.mp3`);
+      expect(net.calls).toContain(`/assets/audio/fruits/${id}-name.mp3`);
       expect(activity()).toHaveAttribute('data-last-tap', id);
       expect(activity()).toHaveAttribute('data-last-audio', 'played');
     },
@@ -99,7 +99,7 @@ describe('FruitsExplore: UI → EventBus → controlador → AudioManager', () =
     await waitFor(() => {
       expect(backend.started).toHaveLength(1);
     });
-    await user.click(screen.getByRole('button', { name: 'Escuchar Kiwi' }));
+    await user.click(screen.getByRole('button', { name: 'Escuchar Aguacate' }));
     await waitFor(() => {
       expect(backend.started).toHaveLength(2);
     });

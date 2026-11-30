@@ -214,10 +214,10 @@ test.describe('infraestructura de Phaser: Boot → Preload → Main', () => {
     await expect(main).toBeVisible();
     await expect(main).toHaveAttribute('data-preload', 'done');
 
-    // 70 declarados − los que tienen fixture = faltantes, declarados (no bloquean).
+    // 71 declarados − los que tienen fixture = faltantes, declarados (no bloquean).
     const missing = await main.getAttribute('data-preload-missing');
-    expect(Number(missing)).toBe(70 - fixtureManifest().length);
-    expect(new Set(requested).size).toBe(70);
+    expect(Number(missing)).toBe(71 - fixtureManifest().length);
+    expect(new Set(requested).size).toBe(71);
     await expect(page.locator('#game-container canvas')).toHaveCount(1);
 
     // La precarga decodifica sin crear AudioContext y Phaser no abre el suyo (noAudio).
@@ -225,14 +225,14 @@ test.describe('infraestructura de Phaser: Boot → Preload → Main', () => {
     await expectNoSynthesis(page);
   });
 
-  test('sin ningún MP3, la precarga termina igualmente y declara los 70 faltantes', async ({
+  test('sin ningún MP3, la precarga termina igualmente y declara los 71 faltantes', async ({
     page,
   }) => {
     await serveNoAudio(page);
     await page.goto('/#/dev/engine');
     const main = page.locator('main[data-scene="MainScene"]');
     await expect(main).toBeVisible();
-    await expect(main).toHaveAttribute('data-preload-missing', '70');
+    await expect(main).toHaveAttribute('data-preload-missing', '71');
   });
 
   test('salir de la ruta destruye el motor y corta el audio; volver no duplica', async ({

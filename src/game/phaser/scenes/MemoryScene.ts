@@ -18,6 +18,7 @@ export class MemoryScene extends ActivityScene {
     key: string,
     services: GameServices,
     private readonly items: readonly ActivityItem[],
+    private readonly introKey?: string,
   ) {
     super(key, services);
   }
@@ -73,6 +74,7 @@ export class MemoryScene extends ActivityScene {
     };
     this.controller = new MemoryController({
       items: this.items,
+      ...(this.introKey ? { introKey: this.introKey } : {}),
       audio: this.services.audio,
       bus: this.services.bus,
       rng: this.services.rng ?? Math.random,

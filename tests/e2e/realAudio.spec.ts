@@ -72,14 +72,17 @@ test.describe('grabaciones reales de los animales', () => {
     await open(page, '/worlds/animals');
     await page.getByRole('link', { name: /Nivel 2: Adivina/ }).click();
     await waitScene(page, SCENES.guess);
-    await waitSources(page, 1);
     const options = await optionIds(page);
     const durations = await Promise.all(options.map((id) => realDuration(page, id)));
-    const played = (await readSpy(page)).sources[0]!;
-    expect(durations.some((d) => Math.abs(d - played.duration) < 0.06)).toBe(true);
+    // Con el audio desbloqueado suena primero la instrucción real y después la pista.
+    const isPrompt = (s: { duration: number }) =>
+      durations.some((d) => Math.abs(d - s.duration) < 0.06);
+    await expect.poll(async () => (await readSpy(page)).sources.some(isPrompt)).toBe(true);
+    const played = (await readSpy(page)).sources.find(isPrompt)!;
     expect(played.peak).toBeGreaterThan(0.02);
+    const before = (await readSpy(page)).sources.length;
     await tap(page, 'repeat'); // repetir sigue funcionando con el archivo real
-    await waitSources(page, 2);
+    await waitSources(page, before + 1);
   });
 
   test('«memoria» de animales: al descubrir una carta suena un archivo real', async ({ page }) => {

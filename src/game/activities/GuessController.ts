@@ -44,6 +44,19 @@ export interface GuessDeps {
   now?: () => number;
   /** Pausa tras la celebración cuando no hay audio que esperar. */
   settleMs?: number;
+  /** Voces grabadas de acompañamiento (todas opcionales). */
+  cues?: GuessCues;
+}
+
+export interface GuessCues {
+  /** Instrucción al empezar la partida, antes de la primera pista. */
+  intro?: string;
+  /** «¡Correcto!» antes del refuerzo del elemento. */
+  correct?: string;
+  /** Tras el 1.er fallo: «Escucha otra vez», y se repite la pista. */
+  listenAgain?: string;
+  /** Tras el 2.º fallo en adelante: «Inténtalo de nuevo», y se repite la pista. */
+  retry?: string;
 }
 
 /** Intentos incorrectos tras los que la respuesta correcta empieza a brillar (GDD §4.2). */
@@ -63,6 +76,8 @@ export class GuessController {
   private lockedUntil = 0;
   private abort = new AbortController();
   private disposed = false;
+  /** El niño (o el flujo) ya pidió la pista de esta pregunta. */
+  private promptRequested = false;
 
   /** Método: evita que TS dé por fijo el valor tras un `await` (dispose puede ocurrir en medio). */
   private isDead(): boolean {
@@ -93,7 +108,7 @@ export class GuessController {
   }
 
   start(): void {
-    this.present();
+    this.present(true);
   }
 
   restart(): void {
@@ -111,7 +126,13 @@ export class GuessController {
     if (q) await this.playPrompt(q.targetId);
   }
 
-  async select(optionId: string): Promise<void> {
+  select(optionId: string): Promise<void> {
+    this.choose(optionId);
+    return Promise.resolve();
+  }
+
+  /** Cuerpo síncrono de `select`: el estado cambia en el mismo instante del toque. */
+  private choose(optionId: string): void {
     if (this.disposed || this.busy) return;
     const t = this.now();
     if (t < this.lockedUntil) return;
@@ -140,8 +161,12 @@ export class GuessController {
       view.wobble(optionId);
       view.dim(optionId);
       if (result.wrongAttempts >= HINT_AFTER_WRONG) view.glow(q.targetId);
-      // Ayuda amable: se vuelve a escuchar la pista, sin ningún sonido de error.
-      await this.playPrompt(q.targetId);
+      // Ayuda amable (sin ningún sonido de error): «escucha otra vez» / «inténtalo de nuevo» y la pista.
+      const cues = this.deps.cues;
+      void this.cueThenPrompt(
+        result.wrongAttempts === 1 ? cues?.listenAgain : (cues?.retry ?? cues?.listenAgain),
+        q.targetId,
+      );
       return;
     }
 
@@ -155,16 +180,46 @@ export class GuessController {
     this.abort.abort();
   }
 
-  private present(): void {
+  private present(withIntro = false): void {
     const q = currentQuestion(this.session);
     if (!q) return;
     const total = this.session.questions.length;
+    this.promptRequested = false;
     this.deps.view.showQuestion({ index: this.session.index, total, optionIds: q.optionIds });
     this.deps.bus.emit('guess:question', { index: this.session.index, total });
-    void this.playPrompt(q.targetId);
+    // La instrucción solo suena si el audio ya está desbloqueado (hubo un gesto).
+    if (withIntro && this.deps.cues?.intro && this.deps.audio.state === 'unlocked')
+      void this.introThenPrompt(q.targetId);
+    else void this.playPrompt(q.targetId);
+  }
+
+  /** Instrucción y después la pista; si el niño pide la pista antes, no se repite. */
+  private async introThenPrompt(targetId: string): Promise<void> {
+    const signal = this.abort.signal;
+    const intro = this.deps.cues?.intro;
+    if (intro) {
+      const result = await this.deps.audio.play(intro, { priority: AUDIO_PRIORITY.normal });
+      if (isAborted(signal)) return;
+      await this.untilDone(result, signal);
+      if (isAborted(signal) || this.promptRequested) return;
+    }
+    await this.playPrompt(targetId);
+  }
+
+  /** Voz de apoyo y, a continuación, la pista otra vez (sin bloquear nuevos toques). */
+  private async cueThenPrompt(cue: string | undefined, targetId: string): Promise<void> {
+    const signal = this.abort.signal;
+    if (cue) {
+      const result = await this.deps.audio.play(cue, { priority: AUDIO_PRIORITY.high });
+      if (isAborted(signal)) return;
+      await this.untilDone(result, signal);
+      if (isAborted(signal)) return;
+    }
+    await this.playPrompt(targetId);
   }
 
   private async playPrompt(itemId: string): Promise<void> {
+    this.promptRequested = true;
     const item = this.deps.items.find((a) => a.id === itemId);
     if (!item) return;
     const result = await this.deps.audio.play(item.promptKey, {
@@ -185,7 +240,11 @@ export class GuessController {
 
     // Feedback positivo con grabaciones existentes (animales: onomatopeya y nombre; frutas: nombre).
     if (item) {
-      for (const key of item.rewardKeys) {
+      const keys = [
+        ...(this.deps.cues?.correct ? [this.deps.cues.correct] : []),
+        ...item.rewardKeys,
+      ];
+      for (const key of keys) {
         const result = await audio.play(key, { priority: AUDIO_PRIORITY.high });
         if (isAborted(signal)) return;
         await this.untilDone(result, signal);

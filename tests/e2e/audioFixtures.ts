@@ -26,13 +26,28 @@ export const fixtureFor = (key: string): FixtureItem => {
 };
 
 /**
- * Clave de audio de una URL: las onomatopeyas viven en `animals/onomatopoeia/<id>.mp3`
- * (clave `an_<id>_onoma`); el resto se llama como su clave.
+ * Clave de audio de una URL (inverso de `audioUrl` en src/content/catalog.ts).
  */
 export function keyOfUrl(url: string): string {
   const parts = new URL(url).pathname.split('/');
   const file = (parts.pop() ?? '').replace(/\.mp3$/, '');
-  return parts.at(-1) === 'onomatopoeia' ? `an_${file}_onoma` : file;
+  switch (parts.at(-1)) {
+    case 'onomatopoeia':
+      return `an_${file}_onoma`;
+    case 'feedback':
+      return `fb_${file}`;
+    case 'instructions':
+      return `in_${file}`;
+    case 'fruits': {
+      const find = /^find-(.+)$/.exec(file);
+      if (find?.[1]) return `fr_${find[1]}_nA`;
+      const name = /^(.+)-name$/.exec(file);
+      if (name?.[1]) return `fr_${name[1]}_name`;
+      return file;
+    }
+    default:
+      return file;
+  }
 }
 
 export async function serveAudioFixtures(page: Page): Promise<{ requested: string[] }> {

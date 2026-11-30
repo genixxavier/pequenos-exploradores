@@ -17,11 +17,6 @@
             "type": "A",
             "voice": "fr_apple_nA",
             "script": "Encuentra la manzana."
-          },
-          {
-            "type": "B",
-            "voice": "fr_apple_nB",
-            "script": "Encuentra la manzana. Es roja y redonda."
           }
         ]
       },
@@ -44,11 +39,6 @@
             "type": "A",
             "voice": "fr_banana_nA",
             "script": "Encuentra el plátano."
-          },
-          {
-            "type": "B",
-            "voice": "fr_banana_nB",
-            "script": "Encuentra el plátano. Es amarillo y alargado."
           }
         ]
       },
@@ -71,11 +61,6 @@
             "type": "A",
             "voice": "fr_orange_nA",
             "script": "Encuentra la naranja."
-          },
-          {
-            "type": "B",
-            "voice": "fr_orange_nB",
-            "script": "Encuentra la naranja. Es naranja y redonda."
           }
         ]
       },
@@ -98,11 +83,6 @@
             "type": "A",
             "voice": "fr_strawberry_nA",
             "script": "Encuentra la fresa."
-          },
-          {
-            "type": "B",
-            "voice": "fr_strawberry_nB",
-            "script": "Encuentra la fresa. Es roja y tiene puntitos."
           }
         ]
       },
@@ -111,30 +91,25 @@
       }
     },
     {
-      "id": "grapes",
+      "id": "grape",
       "kind": "fruit",
-      "name": "Uvas",
+      "name": "Uva",
       "color": "purple",
       "shape": "cluster",
       "introOrder": 5,
       "assets": {
-        "image": "fruits/grapes",
-        "nameVoice": "fr_grapes_name",
+        "image": "fruits/grape",
+        "nameVoice": "fr_grape_name",
         "narrations": [
           {
             "type": "A",
-            "voice": "fr_grapes_nA",
-            "script": "Encuentra las uvas."
-          },
-          {
-            "type": "B",
-            "voice": "fr_grapes_nB",
-            "script": "Encuentra las uvas. Son moradas y vienen en racimo."
+            "voice": "fr_grape_nA",
+            "script": "Encuentra la uva."
           }
         ]
       },
       "script": {
-        "name": "Las uvas."
+        "name": "La uva."
       }
     },
     {
@@ -152,11 +127,6 @@
             "type": "A",
             "voice": "fr_watermelon_nA",
             "script": "Encuentra la sandía."
-          },
-          {
-            "type": "B",
-            "voice": "fr_watermelon_nB",
-            "script": "Encuentra la sandía. Es verde por fuera y roja por dentro."
           }
         ]
       },
@@ -179,11 +149,6 @@
             "type": "A",
             "voice": "fr_pear_nA",
             "script": "Encuentra la pera."
-          },
-          {
-            "type": "B",
-            "voice": "fr_pear_nB",
-            "script": "Encuentra la pera. Es verde y tiene forma de gota."
           }
         ]
       },
@@ -206,11 +171,6 @@
             "type": "A",
             "voice": "fr_pineapple_nA",
             "script": "Encuentra la piña."
-          },
-          {
-            "type": "B",
-            "voice": "fr_pineapple_nB",
-            "script": "Encuentra la piña. Tiene hojas verdes arriba."
           }
         ]
       },
@@ -219,66 +179,12 @@
       }
     },
     {
-      "id": "lemon",
-      "kind": "fruit",
-      "name": "Limón",
-      "color": "yellow",
-      "shape": "oval",
-      "introOrder": 9,
-      "assets": {
-        "image": "fruits/lemon",
-        "nameVoice": "fr_lemon_name",
-        "narrations": [
-          {
-            "type": "A",
-            "voice": "fr_lemon_nA",
-            "script": "Encuentra el limón."
-          },
-          {
-            "type": "B",
-            "voice": "fr_lemon_nB",
-            "script": "Encuentra el limón. Es amarillo y muy ácido."
-          }
-        ]
-      },
-      "script": {
-        "name": "El limón."
-      }
-    },
-    {
-      "id": "cherry",
-      "kind": "fruit",
-      "name": "Cereza",
-      "color": "red",
-      "shape": "pair",
-      "introOrder": 10,
-      "assets": {
-        "image": "fruits/cherry",
-        "nameVoice": "fr_cherry_name",
-        "narrations": [
-          {
-            "type": "A",
-            "voice": "fr_cherry_nA",
-            "script": "Encuentra las cerezas."
-          },
-          {
-            "type": "B",
-            "voice": "fr_cherry_nB",
-            "script": "Encuentra las cerezas. Son rojas y van de dos en dos."
-          }
-        ]
-      },
-      "script": {
-        "name": "Las cerezas."
-      }
-    },
-    {
       "id": "mango",
       "kind": "fruit",
       "name": "Mango",
       "color": "orange",
       "shape": "oval",
-      "introOrder": 11,
+      "introOrder": 9,
       "assets": {
         "image": "fruits/mango",
         "nameVoice": "fr_mango_name",
@@ -287,11 +193,6 @@
             "type": "A",
             "voice": "fr_mango_nA",
             "script": "Encuentra el mango."
-          },
-          {
-            "type": "B",
-            "voice": "fr_mango_nB",
-            "script": "Encuentra el mango. Es naranja y dulce."
           }
         ]
       },
@@ -300,30 +201,69 @@
       }
     },
     {
-      "id": "kiwi",
+      "id": "papaya",
       "kind": "fruit",
-      "name": "Kiwi",
-      "color": "green",
-      "shape": "round",
-      "introOrder": 12,
+      "name": "Papaya",
+      "color": "orange",
+      "shape": "oval",
+      "introOrder": 10,
       "assets": {
-        "image": "fruits/kiwi",
-        "nameVoice": "fr_kiwi_name",
+        "image": "fruits/papaya",
+        "nameVoice": "fr_papaya_name",
         "narrations": [
           {
             "type": "A",
-            "voice": "fr_kiwi_nA",
-            "script": "Encuentra el kiwi."
-          },
-          {
-            "type": "B",
-            "voice": "fr_kiwi_nB",
-            "script": "Encuentra el kiwi. Es verde por dentro."
+            "voice": "fr_papaya_nA",
+            "script": "Encuentra la papaya."
           }
         ]
       },
       "script": {
-        "name": "El kiwi."
+        "name": "La papaya."
+      }
+    },
+    {
+      "id": "avocado",
+      "kind": "fruit",
+      "name": "Aguacate",
+      "color": "green",
+      "shape": "pear",
+      "introOrder": 11,
+      "assets": {
+        "image": "fruits/avocado",
+        "nameVoice": "fr_avocado_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_avocado_nA",
+            "script": "Encuentra el aguacate."
+          }
+        ]
+      },
+      "script": {
+        "name": "El aguacate."
+      }
+    },
+    {
+      "id": "coconut",
+      "kind": "fruit",
+      "name": "Coco",
+      "color": "brown",
+      "shape": "round",
+      "introOrder": 12,
+      "assets": {
+        "image": "fruits/coconut",
+        "nameVoice": "fr_coconut_name",
+        "narrations": [
+          {
+            "type": "A",
+            "voice": "fr_coconut_nA",
+            "script": "Encuentra el coco."
+          }
+        ]
+      },
+      "script": {
+        "name": "El coco."
       }
     }
   ]

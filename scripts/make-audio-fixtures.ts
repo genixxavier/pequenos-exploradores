@@ -25,11 +25,11 @@ const fruits = (
   }
 ).items;
 
-const praise = (
+const feedback = (
   JSON.parse(readFileSync(resolve(process.cwd(), 'content/es/rewards.json'), 'utf8')) as {
-    praise: { key: string }[];
+    feedback: { key: string }[];
   }
-).praise;
+).feedback;
 
 /** Claves con fixture: nombres, onomatopeyas y narraciones A, para que los E2E sean deterministas. */
 const KEYS = [
@@ -37,7 +37,7 @@ const KEYS = [
   ...animals.map((a) => `an_${a.id}_name`),
   ...fruits.map((f) => `fr_${f.id}_name`),
   ...fruits.map((f) => `fr_${f.id}_nA`),
-  ...praise.map((p) => p.key),
+  ...feedback.map((p) => p.key),
 ];
 
 export interface FixtureItem {

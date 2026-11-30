@@ -13,6 +13,8 @@ export interface PlayedSource {
   hz: number;
   peak: number;
   loop: boolean;
+  /** Envolvente normalizada (64 tramos): identifica el audio aunque cambie la frecuencia de muestreo. */
+  env: number[];
 }
 
 export interface SpyLog {
@@ -40,6 +42,25 @@ export async function installAudioSpy(page: Page): Promise<void> {
     const w = window as unknown as SpyWindow & Record<string, unknown>;
     const log: SpyLog = { contexts: 0, sources: [], stops: 0, oscillators: 0, speech: 0 };
     w.__audioSpy = log;
+
+    /** Envolvente RMS en 64 tramos, normalizada a suma 1. */
+    w.__envOf = (data: Float32Array): number[] => {
+      const bins = 64;
+      const out = new Array<number>(bins).fill(0);
+      const size = Math.max(1, Math.floor(data.length / bins));
+      for (let b = 0; b < bins; b++) {
+        let acc = 0;
+        let n = 0;
+        for (let i = b * size; i < Math.min(data.length, (b + 1) * size); i += 4) {
+          const v = data[i] ?? 0;
+          acc += v * v;
+          n += 1;
+        }
+        out[b] = n ? Math.sqrt(acc / n) : 0;
+      }
+      const sum = out.reduce((a, c) => a + c, 0) || 1;
+      return out.map((v) => v / sum);
+    };
 
     const Base = window.AudioContext;
     class SpyContext extends Base {
@@ -103,6 +124,7 @@ export async function installAudioSpy(page: Page): Promise<void> {
           hz,
           peak,
           loop: this.loop,
+          env: (w.__envOf as (d: Float32Array) => number[])(data),
         });
       }
       return start.apply(this, args);
