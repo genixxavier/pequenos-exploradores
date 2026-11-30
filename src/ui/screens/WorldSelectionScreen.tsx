@@ -28,7 +28,7 @@ function WorldCard({ to, label, tone, glyphs }: WorldCardProps) {
         aria-hidden="true"
       >
         {glyphs.map((g, i) => (
-          <PlaceholderArt key={g} glyph={g} size={i === 1 ? 118 : 100} hideTag={i !== 1} />
+          <PlaceholderArt key={g} glyph={g} size={i === 1 ? 118 : 100} />
         ))}
       </span>
       <span

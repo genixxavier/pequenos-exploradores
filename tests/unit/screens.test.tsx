@@ -209,7 +209,7 @@ describe('ResultsScreen y RewardsScreen (sin partidas)', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(6);
     expect(within(list).getAllByLabelText('Medalla por ganar')).toHaveLength(6);
     expect(screen.getByLabelText('0 de 18 estrellas')).toBeInTheDocument();
-    expect(screen.getByText(/sin maqueta aprobada/)).toBeInTheDocument();
+    expect(screen.queryByText(/provisional/i)).toBeNull();
   });
 });
 

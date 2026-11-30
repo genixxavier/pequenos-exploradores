@@ -76,12 +76,6 @@ export function RewardsScreen() {
             );
           })}
         </ul>
-        <p
-          data-placeholder="true"
-          className="text-deep-reward pb-4 text-center font-sans text-[18px] font-bold uppercase"
-        >
-          Diseño provisional · sin maqueta aprobada
-        </p>
       </main>
     </Stage>
   );

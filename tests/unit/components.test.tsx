@@ -125,18 +125,12 @@ describe('StarRating', () => {
 });
 
 describe('PlaceholderArt', () => {
-  it('se identifica como placeholder, es decorativo y muestra la etiqueta Provisional', () => {
+  it('se identifica como placeholder para las herramientas, es decorativo y NO muestra texto «Provisional»', () => {
     const { container } = render(<PlaceholderArt glyph="🐮" />);
     const art = container.querySelector('[data-placeholder="true"]');
     expect(art).toHaveAttribute('aria-hidden', 'true');
-    expect(art).toHaveTextContent('Provisional');
-  });
-
-  it('hideTag oculta solo la etiqueta', () => {
-    const { container } = render(<PlaceholderArt glyph="🐮" hideTag />);
-    expect(container.querySelector('[data-placeholder="true"]')).not.toHaveTextContent(
-      'Provisional',
-    );
+    expect(art).toHaveTextContent('🐮');
+    expect(art).not.toHaveTextContent('Provisional');
   });
 });
 

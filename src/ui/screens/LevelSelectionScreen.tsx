@@ -47,7 +47,7 @@ export function LevelSelectionScreen() {
             name="Explora"
             stars={levels[`${cfg.prefix}-explore`].stars}
             tone="nature"
-            icon={<PlaceholderArt glyph={cfg.glyph} size={96} hideTag />}
+            icon={<PlaceholderArt glyph={cfg.glyph} size={96} />}
           />
           <Connector />
           <LevelNode
@@ -65,7 +65,7 @@ export function LevelSelectionScreen() {
             name="Memoria"
             stars={levels[`${cfg.prefix}-memory`].stars}
             tone="reward"
-            icon={<PlaceholderArt glyph={PLACEHOLDER_PUZZLE.glyph} size={96} hideTag />}
+            icon={<PlaceholderArt glyph={PLACEHOLDER_PUZZLE.glyph} size={96} />}
           />
         </div>
       </main>

@@ -5,7 +5,6 @@ import { useActivityBridge } from '@ui/hooks/useActivityBridge';
 import { useActivityRecorder } from '@ui/hooks/useActivityRecorder';
 import { useBridgeSync } from '@ui/hooks/useBridgeSync';
 import { catalog } from '@content/index';
-import { SHOW_PLACEHOLDER_TAGS } from '@ui/placeholders';
 import { Button, ButtonLink } from './Button';
 import { Confetti } from './Confetti';
 import { ProgressBar } from './ProgressBar';
@@ -65,14 +64,8 @@ export function PhaserActivity({ activity }: PhaserActivityProps) {
           />
         </div>
       )}
-      {SHOW_PLACEHOLDER_TAGS && (
-        <span
-          data-placeholder="true"
-          className="rounded-pill bg-ink/85 pointer-events-none absolute -top-10 right-4 z-10 px-4 py-1 font-sans text-[16px] font-bold text-white"
-        >
-          Arte provisional
-        </span>
-      )}
+      {/* Marca invisible (sin texto) de que el arte del lienzo aún es provisional. */}
+      <span data-placeholder="true" aria-hidden="true" hidden />
       <div className="pointer-events-none absolute inset-0">
         {targets.map((t) => {
           const index = options.findIndex((o) => o.id === t.id);

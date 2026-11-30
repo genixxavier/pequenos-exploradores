@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { palette } from '@shared/tokens';
+import { createArt } from './artworks';
 
 export const hex = (color: string): number => Number.parseInt(color.slice(1), 16);
 
@@ -49,12 +50,7 @@ export class CardSprite {
       .strokeRoundedRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16, r + 6);
 
     const labelH = o.label ? h * 0.22 : 0;
-    const glyph = scene.add
-      .text(0, -labelH / 2, o.glyph, {
-        fontFamily: EMOJI_FONT,
-        fontSize: `${Math.round((h - labelH) * 0.62)}px`,
-      })
-      .setOrigin(0.5);
+    const glyph = createArt(scene, o.glyph, (h - labelH) * 0.62, -labelH / 2);
     const parts: Phaser.GameObjects.GameObject[] = [shadow, bg, this.ring, glyph];
     if (o.label) {
       parts.push(

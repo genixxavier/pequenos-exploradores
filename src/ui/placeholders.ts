@@ -34,7 +34,7 @@ export const PLACEHOLDER_PUZZLE = { id: 'puzzle', name: 'Memoria', glyph: '🧩'
 /** Estrellas de ejemplo por actividad (maqueta; no hay progreso real todavía). */
 export const PLACEHOLDER_STARS = { explore: 3, guess: 2, memory: 0 } as const;
 
-/** Etiqueta «Provisional» sobre cada placeholder. Se oculta solo con VITE_HIDE_PLACEHOLDER_TAGS=true. */
+/** Marca «Audio faltante» en los botones de sonido sin grabación. Se oculta con VITE_HIDE_PLACEHOLDER_TAGS=true. (Ya no se muestra ninguna etiqueta «Provisional».) */
 export const SHOW_PLACEHOLDER_TAGS = import.meta.env.VITE_HIDE_PLACEHOLDER_TAGS !== 'true';
 
 /** Arte PROVISIONAL de las seis medallas (emoji). */

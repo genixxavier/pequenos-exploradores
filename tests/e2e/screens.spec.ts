@@ -239,13 +239,14 @@ test.describe('flujo táctil completo (solo toques)', () => {
 
 test.describe('identificación de placeholders', () => {
   for (const path of ['/', '/worlds', '/play/animals-explore', '/rewards']) {
-    test(`${path}: las ilustraciones provisionales están marcadas y visibles como tales`, async ({
+    test(`${path}: el arte provisional sigue marcado para las herramientas, sin la palabra «Provisional» en pantalla`, async ({
       page,
     }) => {
       await go(page, path);
+      await settle(page, path);
       const arts = page.locator('[data-placeholder="true"]');
       expect(await arts.count()).toBeGreaterThan(0);
-      await expect(page.getByText('Provisional').first()).toBeVisible();
+      await expect(page.getByText(/provisional/i)).toHaveCount(0);
     });
   }
 });

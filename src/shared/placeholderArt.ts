@@ -34,7 +34,7 @@ export const FRUIT_GLYPH: Readonly<Record<string, string>> = {
   pear: '🍐',
   pineapple: '🍍',
   mango: '🥭',
-  papaya: '🍈', // provisional: no hay emoji de papaya
+  papaya: 'art:papaya', // sin emoji de papaya: se dibuja con vectores (game/phaser/artworks.ts)
   avocado: '🥑',
   coconut: '🥥',
 };

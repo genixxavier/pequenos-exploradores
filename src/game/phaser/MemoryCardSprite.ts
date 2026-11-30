@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import { palette } from '@shared/tokens';
-import { EMOJI_FONT, TEXT_FONT, hex } from './CardSprite';
+import { createArt } from './artworks';
+import { TEXT_FONT, hex } from './CardSprite';
 
 export interface MemoryCardOptions {
   index: number;
@@ -54,9 +55,7 @@ export class MemoryCardSprite {
     const frontBg = scene.add.graphics();
     frontBg.fillStyle(0xffffff, 1).fillRoundedRect(-w / 2, -h / 2, w, h, r);
     frontBg.lineStyle(6, hex(palette.nature), 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
-    const glyph = scene.add
-      .text(0, 0, o.glyph, { fontFamily: EMOJI_FONT, fontSize: `${Math.round(h * 0.55)}px` })
-      .setOrigin(0.5);
+    const glyph = createArt(scene, o.glyph, h * 0.55);
     this.front = scene.add.container(0, 0, [frontBg, glyph]);
 
     this.ring = scene.add.graphics().setAlpha(0);
