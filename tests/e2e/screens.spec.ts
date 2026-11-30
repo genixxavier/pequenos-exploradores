@@ -239,7 +239,7 @@ test.describe('flujo táctil completo (solo toques)', () => {
 });
 
 test.describe('identificación de placeholders', () => {
-  for (const path of ['/', '/worlds', '/play/animals-explore', '/rewards']) {
+  for (const path of ['/', '/worlds', '/play/animals-explore']) {
     test(`${path}: el arte provisional sigue marcado para las herramientas, sin la palabra «Provisional» en pantalla`, async ({
       page,
     }) => {

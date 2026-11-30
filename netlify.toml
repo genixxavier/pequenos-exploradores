@@ -1,0 +1,79 @@
+# Despliegue en Netlify de «Pequeños Exploradores» (sitio estático, sin backend).
+# Requisitos y razones: docs/DEPLOY.md y docs/PWA.md.
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 / TypeScript 6 / Vitest requieren Node ≥ 22 (package.json → engines).
+  NODE_VERSION = "22"
+
+# El Service Worker precachea archivos con su hash: Netlify NO debe reescribir/minificar/«optimizar»
+# ningún asset (cambiaría el contenido y rompería el precaché).
+[build.processing]
+  skip_processing = true
+
+# La app usa rutas con «#» (HashRouter): no hacen falta redirecciones de SPA, y así un MP3
+# inexistente devuelve un 404 real (no el HTML del index).
+
+# ── Cabeceras ────────────────────────────────────────────────────────────────
+
+# Seguridad y privacidad (el CSP estricto ya va en el <meta> del index.html).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# Que las actualizaciones se vean: SW, HTML y manifiestos siempre se revalidan.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Service-Worker-Allowed = "/"
+    Content-Type = "text/javascript; charset=utf-8"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/media-manifest.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/json; charset=utf-8"
+
+# JS, CSS y fuentes llevan hash en el nombre: caché larga e inmutable.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Los MP3 NO llevan hash (se sustituyen por nombre): siempre se revalidan con el servidor.
+# La app además los guarda en la Cache API con su propia huella.
+[[headers]]
+  for = "/assets/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Content-Type = "audio/mpeg"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

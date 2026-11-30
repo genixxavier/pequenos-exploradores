@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: true
+  # Phaser trae un script «skills» (ayudas para IA) que no necesita el build: se deniega.
+  phaser: false
