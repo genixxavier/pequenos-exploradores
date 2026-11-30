@@ -47,3 +47,13 @@ export const fruitItems = (catalog: Catalog): ActivityItem[] =>
       rewardKeys: [f.assets.nameVoice],
     };
   });
+
+/**
+ * Grabaciones que necesita una actividad (se precargan solo estas, no las 70 del catálogo):
+ * menos espera antes de jugar y menos decodificación en tablets lentas. Las felicitaciones de
+ * Resultados se cargan al llegar a esa pantalla.
+ */
+export function audioKeysForActivity(catalog: Catalog, activity: string): string[] {
+  const items = activity.startsWith('fruits') ? fruitItems(catalog) : animalItems(catalog);
+  return [...new Set(items.flatMap((i) => [i.exploreKey, i.promptKey, ...i.rewardKeys]))];
+}

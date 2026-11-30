@@ -62,3 +62,14 @@ export async function serveLongSound(page: Page, key: string): Promise<void> {
     return route.fallback();
   });
 }
+
+/**
+ * Simula que NO hay ninguna grabación (cualquier MP3 responde como un SPA con archivo
+ * inexistente: HTML). Las onomatopeyas reales ya existen en public/, así que los tests de
+ * «audio faltante» deben forzar la ausencia.
+ */
+export async function serveNoAudio(page: Page): Promise<void> {
+  await page.route('**/assets/audio/**/*.mp3', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }),
+  );
+}

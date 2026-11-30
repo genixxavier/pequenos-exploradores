@@ -1,6 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { open, tap, waitScene, SCENES } from './activity';
-import { fixtureFor, fixtureManifest, serveAudioFixtures, serveLongSound } from './audioFixtures';
+import {
+  fixtureFor,
+  fixtureManifest,
+  serveAudioFixtures,
+  serveLongSound,
+  serveNoAudio,
+} from './audioFixtures';
 import { contextState, installAudioSpy, matchesFixture, readSpy } from './audioSpy';
 
 const ANIMALS: [id: string, name: string][] = [
@@ -184,7 +190,8 @@ test.describe('audio faltante (sin grabaciones reales)', () => {
     page,
   }) => {
     await installAudioSpy(page);
-    // Sin serveAudioFixtures: la app real no tiene MP3 (vite preview responde HTML para rutas inexistentes).
+    // Las onomatopeyas reales ya existen: se fuerza su ausencia (HTML en lugar de MP3).
+    await serveNoAudio(page);
     await open(page, '/play/animals-explore');
     await waitScene(page, SCENES.explore);
     await tap(page, 'cow');
@@ -221,6 +228,7 @@ test.describe('infraestructura de Phaser: Boot → Preload → Main', () => {
   test('sin ningún MP3, la precarga termina igualmente y declara los 70 faltantes', async ({
     page,
   }) => {
+    await serveNoAudio(page);
     await page.goto('/#/dev/engine');
     const main = page.locator('main[data-scene="MainScene"]');
     await expect(main).toBeVisible();

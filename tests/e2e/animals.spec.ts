@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fixtureFor, serveAudioFixtures, serveLongSound } from './audioFixtures';
+import { fixtureFor, serveAudioFixtures, serveLongSound, serveNoAudio } from './audioFixtures';
 import { installAudioSpy, matchesFixture, readSpy } from './audioSpy';
 import {
   currentPromptId,
@@ -293,7 +293,8 @@ test.describe('AnimalsGuessScene', () => {
   }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await installAudioSpy(page); // sin serveAudioFixtures: los MP3 no existen
+    await installAudioSpy(page);
+    await serveNoAudio(page); // las grabaciones reales existen: se fuerza su ausencia
     await startGuess(page);
     const options = await optionIds(page);
     expect(options).toHaveLength(3);

@@ -9,7 +9,7 @@ import {
   isComplete,
   startSession,
 } from '@domain/index';
-import { animalItems, fruitItems } from '@game/activities/content';
+import { animalItems, audioKeysForActivity, fruitItems } from '@game/activities/content';
 import { FRUIT_GLYPH } from '@shared/placeholderArt';
 
 const fruits = fruitItems(catalog);
@@ -108,5 +108,31 @@ describe('el mismo dominio genera partidas de frutas', () => {
     }
     expect(firsts.size).toBeGreaterThan(6);
     expect([...pos].sort()).toEqual([0, 1, 2]);
+  });
+});
+
+describe('precarga por actividad', () => {
+  const declared = new Set(buildAudioManifest(catalog).map((a) => a.key));
+
+  it('animales: solo onomatopeyas y nombres de animales (30), todas declaradas', () => {
+    for (const activity of ['animals-explore', 'animals-guess', 'animals-memory']) {
+      const keys = audioKeysForActivity(catalog, activity);
+      expect(keys).toHaveLength(30);
+      expect(keys.every((k) => k.startsWith('an_') && declared.has(k))).toBe(true);
+    }
+  });
+
+  it('frutas: solo nombres y narración A (24); sin onomatopeyas ni felicitaciones', () => {
+    for (const activity of ['fruits-explore', 'fruits-guess', 'fruits-memory']) {
+      const keys = audioKeysForActivity(catalog, activity);
+      expect(keys).toHaveLength(24);
+      expect(keys.every((k) => k.startsWith('fr_') && declared.has(k))).toBe(true);
+    }
+  });
+
+  it('es mucho menos que las 70 grabaciones del catálogo y no repite claves', () => {
+    const keys = audioKeysForActivity(catalog, 'animals-guess');
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.length).toBeLessThan(declared.size / 2);
   });
 });

@@ -24,3 +24,9 @@ Duraciones medidas: dog 1,03 s · cat 5,09 s · cow 2,32 s · duck 1,58 s · she
 ## Cómo probarlo tú en el navegador
 
 `pnpm dev` y abre `http://localhost:5173/#/play/animals-explore` (toca un animal; el primer toque desbloquea el audio), `#/play/animals-guess` y `#/play/animals-memory`. Sin los nombres hablados, al acertar solo suena la onomatopeya (el nombre se omite sin error).
+
+## Estado de la verificación (2026-11-28)
+
+- **Pasa:** `typecheck`, `lint`, `format:check` y 490 de 492 pruebas unitarias/de integración a la primera (las 2 restantes pasan al repetirlas por separado: eran de carga). `validate:content` y `audit:assets` (15 de 70 presentes).
+- **E2E con archivos reales:** en una pasada limpia de escritorio los 15 animales reprodujeron su archivo real. **Las repeticiones posteriores fueron inestables** (entre 3 y 40 pruebas fallaron con «escena no visible» en 10–20 s) mientras el ordenador tenía carga 12–17 por otras aplicaciones, con pasadas de 20 min a 2 h en lugar de ~10 min. Cada una de esas pruebas pasa si se ejecuta sola y la escena aparece en ~1 s en reposo, por lo que lo atribuyo al entorno, **pero no queda demostrado**: conviene repetir la suite completa (`pnpm test:e2e`) con la máquina en reposo o en CI.
+- Cambios hechos durante esta validación: ruta `animals/onomatopoeia/<id>.mp3`, catálogo con gallina y lobo, helper `serveNoAudio` para los tests de «audio faltante» (los archivos reales ya existen), precarga acotada por actividad (30 animales / 24 frutas en lugar de 70) y margen de espera de Playwright a 20 s.

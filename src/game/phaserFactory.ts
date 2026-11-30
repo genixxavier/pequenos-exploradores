@@ -1,5 +1,6 @@
 import { catalog } from '@content/index';
 import { appAudio } from '@infra/audio/appAudio';
+import { audioKeysForActivity } from './activities/content';
 import { eventBus } from './EventBus';
 import type { GameFactory } from './gameManager';
 
@@ -17,7 +18,12 @@ export const phaserFactory: GameFactory = async (parent, options) => {
       bus: eventBus,
       catalog,
       reducedMotion: prefersReducedMotion,
-      ...(options?.activity ? { activity: options.activity } : {}),
+      ...(options?.activity
+        ? {
+            activity: options.activity,
+            preloadKeys: audioKeysForActivity(catalog, options.activity),
+          }
+        : {}),
     },
     options?.size,
   );
