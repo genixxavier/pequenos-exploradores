@@ -6,6 +6,8 @@ export interface ModalProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Acciones siempre visibles (fuera del área con scroll): p. ej. «Cerrar». */
+  footer?: ReactNode;
 }
 
 const FOCUSABLE =
@@ -15,7 +17,7 @@ const FOCUSABLE =
  * Diálogo modal accesible: role="dialog", Esc cierra, el foco queda atrapado dentro,
  * y al cerrar vuelve al elemento que lo abrió. Se escala con el mismo escenario lógico.
  */
-export function Modal({ open, title, onClose, children }: ModalProps) {
+export function Modal({ open, title, onClose, children, footer }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -66,15 +68,29 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="rounded-panel shadow-panel w-[760px] max-w-[92%] bg-white p-12 portrait:w-[640px]"
+          className="rounded-panel shadow-panel flex max-h-[94%] w-[760px] max-w-[92%] flex-col overflow-hidden bg-white portrait:w-[640px]"
         >
           <h2
             id={titleId}
-            className="font-display text-title text-deep-nature mb-8 text-center font-bold"
+            className="font-display text-title text-deep-nature shrink-0 px-12 pt-10 pb-4 text-center font-bold"
           >
             {title}
           </h2>
-          {children}
+          {/* Si el contenido no cabe, solo esta zona hace scroll: título y acciones quedan a la vista. */}
+          <div
+            data-testid="modal-body"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-12 pt-2 pb-6"
+          >
+            {children}
+          </div>
+          {footer && (
+            <div
+              data-testid="modal-footer"
+              className="border-card-edge shrink-0 border-t-4 px-12 py-6"
+            >
+              {footer}
+            </div>
+          )}
         </div>
       </div>
     </Stage>

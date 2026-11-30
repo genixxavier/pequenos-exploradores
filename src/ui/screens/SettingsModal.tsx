@@ -87,7 +87,27 @@ export function SettingsModal() {
   const notice = storageNotice(storage.status, storage.mode);
 
   return (
-    <Modal open={open} title="Configuración" onClose={closeAll}>
+    <Modal
+      open={open}
+      title="Configuración"
+      onClose={closeAll}
+      footer={
+        <div className="grid grid-cols-2 gap-6 portrait:grid-cols-1">
+          <Button
+            tone="soft"
+            size="md"
+            onClick={() => {
+              setConfirming(true);
+            }}
+          >
+            Reiniciar progreso
+          </Button>
+          <Button tone="nature" size="md" onClick={closeAll}>
+            Cerrar
+          </Button>
+        </div>
+      }
+    >
       <div className="flex flex-col gap-6">
         {notice && (
           <p
@@ -130,20 +150,6 @@ export function SettingsModal() {
             update({ masterVolume });
           }}
         />
-        <div className="mt-2 grid grid-cols-2 gap-6 portrait:grid-cols-1">
-          <Button
-            tone="soft"
-            size="md"
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            Reiniciar progreso
-          </Button>
-          <Button tone="nature" size="md" onClick={closeAll}>
-            Cerrar
-          </Button>
-        </div>
       </div>
     </Modal>
   );
