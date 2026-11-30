@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { useSaveStore } from '@state/saveStore';
 import { useUiStore } from '@state/uiStore';
-import { Button, Modal, MusicIcon, SpeakerIcon, Slider, Toggle, VoiceIcon } from '@ui/components';
+import {
+  Button,
+  Modal,
+  OfflineStatus,
+  MusicIcon,
+  SpeakerIcon,
+  Slider,
+  Toggle,
+  VoiceIcon,
+} from '@ui/components';
 
 /** Aviso para adultos según cómo se cargó/guarda el progreso (RF-052, RF-054, RF-055). */
 function storageNotice(
@@ -113,6 +122,7 @@ export function SettingsModal() {
             update({ music });
           }}
         />
+        <OfflineStatus />
         <Slider
           label="Volumen"
           value={settings.masterVolume}

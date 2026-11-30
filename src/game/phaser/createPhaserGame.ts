@@ -55,8 +55,13 @@ export function createPhaserGame(
 
   return {
     resize: (width, height) => {
-      if (fluid && width > 0 && height > 0)
-        game.scale.resize(Math.round(width), Math.round(height));
+      if (!fluid || width <= 0 || height <= 0) return;
+      const w = Math.round(width);
+      const h = Math.round(height);
+      // Mismo tamaño: no se reconstruye la escena (el observador avisa también al empezar y un
+      // toque justo en ese momento caería sobre objetos recién destruidos).
+      if (w === game.scale.width && h === game.scale.height) return;
+      game.scale.resize(w, h);
     },
     destroy: () =>
       new Promise<void>((resolve) => {

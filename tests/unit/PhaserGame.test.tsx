@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { PhaserGame } from '@game/PhaserGame';
+import { eventBus } from '@game/EventBus';
 import { GameManager, type GameLike } from '@game/gameManager';
 import type { AudioManager } from '@infra/audio/AudioManager';
 
@@ -58,5 +59,16 @@ describe('PhaserGame', () => {
     // Sin esperar a que el motor termine de destruirse (es asíncrono): si no, pisaría la
     // felicitación de la pantalla de resultados, que arranca en cuanto se monta.
     expect(stopAll).toHaveBeenCalledWith(0);
+  });
+
+  it('al desmontar avisa a las escenas (host:unmount) ANTES de cortar el audio', () => {
+    const { manager } = fakeManager();
+    const order: string[] = [];
+    const off = eventBus.on('host:unmount', () => order.push('unmount'));
+    const audio = { stopAll: () => order.push('stopAll') } as unknown as AudioManager;
+    const view = render(<PhaserGame manager={manager} audio={audio} />);
+    view.unmount();
+    off();
+    expect(order).toEqual(['unmount', 'stopAll']);
   });
 });

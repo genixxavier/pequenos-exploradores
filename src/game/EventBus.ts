@@ -36,6 +36,8 @@ export interface GameEvents {
   /** Órdenes React → Phaser (teclado y lectores de pantalla). */
   'cmd:activate': { id: string };
   'cmd:restart': undefined;
+  /** La pantalla del juego se cierra (síncrono, antes de destruir el motor): las escenas se detienen ya. */
+  'host:unmount': undefined;
 }
 
 /** Zona tocable expuesta por una escena. `id` es un animal o una fruta, o `repeat` (repetir el sonido). */

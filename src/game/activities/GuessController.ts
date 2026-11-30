@@ -199,7 +199,7 @@ export class GuessController {
     const intro = this.deps.cues?.intro;
     if (intro) {
       const result = await this.deps.audio.play(intro, { priority: AUDIO_PRIORITY.normal });
-      if (isAborted(signal)) return;
+      if (this.discardIfStale(result, signal)) return;
       await this.untilDone(result, signal);
       if (isAborted(signal) || this.promptRequested) return;
     }
@@ -211,11 +211,22 @@ export class GuessController {
     const signal = this.abort.signal;
     if (cue) {
       const result = await this.deps.audio.play(cue, { priority: AUDIO_PRIORITY.high });
-      if (isAborted(signal)) return;
+      if (this.discardIfStale(result, signal)) return;
       await this.untilDone(result, signal);
       if (isAborted(signal)) return;
     }
     await this.playPrompt(targetId);
+  }
+
+  /**
+   * Si la pantalla se cerró (o se reinició la partida) mientras la voz se cargaba, esa voz ya ha
+   * empezado: se corta. Si no, saldría después de salir y bloquearía el sonido de la pantalla
+   * siguiente (las voces de menor prioridad se rechazan).
+   */
+  private discardIfStale(result: PlayResult, signal: AbortSignal): boolean {
+    if (!isAborted(signal) && !this.isDead()) return false;
+    if (result.status === 'played') this.deps.audio.stop(result.id, 0);
+    return true;
   }
 
   private async playPrompt(itemId: string): Promise<void> {
@@ -225,7 +236,8 @@ export class GuessController {
     const result = await this.deps.audio.play(item.promptKey, {
       priority: AUDIO_PRIORITY.high,
     });
-    if (this.isDead() || result.status !== 'played') return;
+    if (this.discardIfStale(result, this.abort.signal)) return;
+    if (result.status !== 'played') return;
     this.deps.view.setPromptPlaying(true);
     void result.done.then(() => {
       if (!this.isDead()) this.deps.view.setPromptPlaying(false);
@@ -246,7 +258,7 @@ export class GuessController {
       ];
       for (const key of keys) {
         const result = await audio.play(key, { priority: AUDIO_PRIORITY.high });
-        if (isAborted(signal)) return;
+        if (this.discardIfStale(result, signal)) return;
         await this.untilDone(result, signal);
         if (isAborted(signal)) return;
       }

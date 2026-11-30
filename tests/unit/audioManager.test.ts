@@ -569,3 +569,25 @@ describe('AudioManager con el catálogo real (arnés)', () => {
     expect(report.missing).toHaveLength(70);
   });
 });
+
+describe('AudioManager con la lista de archivos reales (PWA)', () => {
+  it('no pide los archivos que no están en la lista: se declaran faltantes sin red', async () => {
+    const h = createAudioHarness(['an_cow_onoma']);
+    h.audio.setKnownPaths(new Set(['/assets/audio/animals/onomatopoeia/cow.mp3']));
+    const report = await h.audio.preload(['an_cow_onoma', 'an_cow_name', 'an_dog_onoma']);
+    expect(report.loaded).toEqual(['an_cow_onoma']);
+    expect(report.missing.sort()).toEqual(['an_cow_name', 'an_dog_onoma']);
+    // Solo se pidió el archivo que existe: ninguna petición fallida.
+    expect(h.net.calls).toEqual(['/assets/audio/animals/onomatopoeia/cow.mp3']);
+    const r = await h.audio.play('an_cow_name');
+    expect(r.status).toBe('missing');
+    expect(h.backend.started).toHaveLength(0);
+  });
+
+  it('sin lista (null) se comporta como antes: intenta pedirlo todo', async () => {
+    const h = createAudioHarness(['an_cow_onoma']);
+    h.audio.setKnownPaths(null);
+    await h.audio.preload(['an_cow_onoma', 'an_dog_onoma']);
+    expect(h.net.calls).toHaveLength(2);
+  });
+});

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { appAudio } from '@infra/audio/appAudio';
 import type { AudioManager } from '@infra/audio/AudioManager';
 import { appGameManager } from './appGameManager';
+import { eventBus } from './EventBus';
 import type { GameManager } from './gameManager';
 import type { GameActivity } from './services';
 
@@ -38,7 +39,9 @@ export function PhaserGame({
     observer?.observe(el);
     return () => {
       observer?.disconnect();
-      // Síncrono: los sonidos de este juego no deben seguir (ni pisar a la pantalla que viene).
+      // Síncrono y en este orden: primero se detienen los controladores de la escena (si no, siguen
+      // encadenando voces hasta que Phaser termina de destruirse) y después se corta el audio.
+      eventBus.emit('host:unmount', undefined);
       audio.stopAll(0);
       void manager.unmount();
     };

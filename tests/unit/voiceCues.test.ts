@@ -271,3 +271,72 @@ describe('Guess: voces de acompañamiento', () => {
     expect(h.backend.labelOf(0)).toMatch(/_nA$/);
   });
 });
+
+describe('salir de la pantalla mientras una voz se carga: no queda sonando', () => {
+  it('Guess: una voz que arranca tras dispose se corta (no bloquea a la pantalla siguiente)', async () => {
+    const items = fruitItems(catalog);
+    const h = createAudioHarness([
+      ...items.flatMap((i) => [i.promptKey, i.exploreKey]),
+      'in_fruits-guess',
+    ]);
+    await h.audio.unlock();
+    const c = new GuessController({
+      items,
+      audio: h.audio,
+      bus: createEventBus(),
+      rng: createRng(2),
+      cues: { intro: 'in_fruits-guess' },
+      view: {
+        showQuestion: () => undefined,
+        wobble: () => undefined,
+        dim: () => undefined,
+        glow: () => undefined,
+        celebrate: () => undefined,
+        setPromptPlaying: () => undefined,
+        showComplete: () => undefined,
+      },
+    });
+    c.start(); // la instrucción empieza a cargarse…
+    c.dispose(); // …y se sale de la pantalla antes de que arranque
+    await flush();
+    expect(h.backend.live).toHaveLength(0);
+    // La pantalla siguiente (prioridad normal) puede sonar.
+    const next = await h.audio.play(items[0]!.exploreKey);
+    expect(next.status).toBe('played');
+  });
+
+  it('Explore y Memoria: igual, la voz tardía se corta', async () => {
+    const items = animalItems(catalog);
+    const h = createAudioHarness([
+      'in_animals-explore',
+      'in_memory',
+      ...items.map((i) => i.exploreKey),
+    ]);
+    await h.audio.unlock();
+    const explore = new ExploreController({
+      items,
+      audio: h.audio,
+      bus: createEventBus(),
+      introKey: 'in_animals-explore',
+      view: { bounce: () => undefined, setPlaying: () => undefined, markMissing: () => undefined },
+    });
+    explore.start();
+    explore.dispose();
+    await flush();
+    expect(h.backend.live).toHaveLength(0);
+
+    const memory = new MemoryController({
+      items,
+      audio: h.audio,
+      bus: createEventBus(),
+      rng: createRng(1),
+      introKey: 'in_memory',
+      view: noopView,
+    });
+    memory.start();
+    memory.select(0);
+    memory.dispose();
+    await flush();
+    expect(h.backend.live).toHaveLength(0);
+  });
+});

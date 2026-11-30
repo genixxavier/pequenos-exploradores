@@ -46,6 +46,7 @@ export abstract class ActivityScene extends Phaser.Scene {
     };
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
     this.onCleanup(() => this.scale.off(Phaser.Scale.Events.RESIZE, onResize));
+    this.onCleanup(this.services.bus.on('host:unmount', this.cleanup));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup);
     this.events.once(Phaser.Scenes.Events.DESTROY, this.cleanup);
     this.onReady();

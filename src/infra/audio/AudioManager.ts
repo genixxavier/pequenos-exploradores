@@ -66,11 +66,16 @@ const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
  *
  * Solo reproduce archivos de audio decodificados: no sintetiza tonos ni usa speechSynthesis.
  */
+/** Ruta sin origen ni query de una URL. */
+const pathOf = (url: string): string =>
+  url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '').split(/[?#]/)[0] ?? '';
+
 export class AudioManager {
   readonly events = new TypedEmitter<AudioEvents>();
 
   private readonly backend: AudioBackend;
   private readonly fetchImpl: FetchLike;
+  private knownPaths: ReadonlySet<string> | null = null;
   private readonly concurrency: number;
 
   private readonly registry = new Map<string, AudioAsset>();
@@ -473,6 +478,14 @@ export class AudioManager {
 
   // ───────────────────────────── Internos ─────────────────────────────
 
+  /**
+   * Rutas (sin origen) de los archivos que REALMENTE existen. Si se indica, las claves cuyo archivo
+   * no esté en la lista se declaran faltantes sin hacer ninguna petición. `null` = no filtrar.
+   */
+  setKnownPaths(paths: ReadonlySet<string> | null): void {
+    this.knownPaths = paths;
+  }
+
   private load(key: string, signal?: AbortSignal): Promise<LoadOutcome> {
     const cached = this.buffers.get(key);
     if (cached) return Promise.resolve({ ok: true, buffer: cached });
@@ -487,6 +500,19 @@ export class AudioManager {
         ok: false,
         failure: { kind: 'missing', url: '', detail: 'clave no registrada' },
       });
+    }
+
+    // Con la lista de archivos reales conocida (PWA), lo que no existe NO se pide: así no hay
+    // peticiones fallidas ni ruido en la consola (sobre todo sin conexión). Se declara faltante.
+    if (this.knownPaths && !this.knownPaths.has(pathOf(asset.url))) {
+      const failure: LoadFailure = {
+        kind: 'missing',
+        url: asset.url,
+        detail: 'no está en la lista de archivos',
+      };
+      this.failures.set(key, failure);
+      this.events.emit('loadError', { key, failure });
+      return Promise.resolve({ ok: false, failure });
     }
 
     const task = this.fetchAndDecode(key, asset.url, signal).finally(() => {

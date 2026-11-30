@@ -60,7 +60,7 @@ flowchart TB
 | 003 | Dominio puro con máquina de estados propia (reducer) | Testeable sin motor gráfico; evita dependencia extra | XState |
 | 004 | Catálogo JSON + Zod, empaquetado en build | Sin backend; validación estática y en runtime | Hardcode en TS |
 | 005 | ~~Audio vía Phaser Sound~~ **Enmendado por ADR-016**: `AudioManager` propio sobre Web Audio API, compartido por React y Phaser | Un único punto para *ducking*, prioridades y desbloqueo | Howler (dependencia extra) |
-| 006 | PWA con `vite-plugin-pwa` (Workbox, `registerType: prompt`) | Precaché total y control de actualización | SW manual |
+| 006 | PWA con `vite-plugin-pwa` (Workbox, `registerType: prompt`) — **enmendado por ADR-019** (§12): precaché de la app y medios descargados de forma controlada | Control de la descarga y de la actualización | SW manual sin plugin |
 | 007 | Resolución lógica 1280×720, `Scale.FIT`, horizontal | Un diseño, letterbox en cualquier pantalla | Layouts múltiples |
 | 008 | ~~Sin router de URL~~ **Sustituido por ADR-011**. Se mantiene: sin librería de estado de servidor | No hay servidor | TanStack Query |
 | 009 | Fuentes e iconos autoalojados | CON-05, privacidad | Google Fonts |
@@ -212,13 +212,19 @@ Persistencia: un *subscriber* escucha `settings` y `progress`, serializa un `Sav
 
 `ContentLoader` importa los JSON del catálogo en build (no `fetch` en runtime, así entran en el precaché), los valida con Zod y expone un catálogo inmutable. Un script `validate-content` ejecuta las mismas validaciones en CI y además comprueba que cada ruta de asset exista y cumpla los límites de [ASSET-MANIFEST](ASSET-MANIFEST.md).
 
-## 12. PWA y offline
+## 12. PWA y offline (implementado — ver [PWA.md](PWA.md))
 
-- `vite-plugin-pwa` con Workbox: **precaché** de `index.html`, JS, CSS, fuentes, iconos, imágenes y audio. Estrategia *cache-first* para todo; sin *runtime caching* de otros orígenes (no existen).
-- `registerType: 'prompt'`: el SW nuevo queda *waiting*; se activa desde la zona de adultos («Actualizar») o al cerrar y reabrir la app. Nunca se recarga durante una ronda.
-- Manifest: `display: standalone`, `orientation: landscape`, `lang: es`, iconos *maskable*, `theme_color` y `background_color` de la paleta.
-- Cuota: precaché ≤ 20 MB (RNF-004). Se solicita `navigator.storage.persist()` desde la zona de adultos o tras la primera ronda para reducir el riesgo de expulsión.
-- Safari/iOS: el caché y `localStorage` pueden purgarse tras semanas sin uso fuera de la PWA instalada; se documenta en la zona de adultos y se ofrece exportar progreso.
+- **`vite-plugin-pwa` 2.x, estrategia `injectManifest`** (`src/sw.ts`) y `registerType: 'prompt'`. La app se registra con `workbox-window` (`injectRegister: false`), sin módulos virtuales.
+- **Precaché de la aplicación** (Workbox): `index.html`, JS (incluido Phaser), CSS, fuentes locales (`@fontsource`), iconos, `manifest.webmanifest` y `media-manifest.json` (≈ 2 MB). **Los MP3 no se precachean**: el SW solo los *sirve* desde la Cache API (`caches.match`), y si no están va a la red.
+- **Descarga controlada de multimedia** (`infra/pwa/`): `OfflineManager` descarga a la caché `pe-media-v1` los MP3 de `media-manifest.json` (generado en el build a partir de `public/assets/audio/**`: ruta, tamaño y huella), con concurrencia 3, reintentos con retroceso, validación de tipo (`audio/*`, no HTML de un SPA), tamaño y huella, y progreso. **«Listo sin conexión» solo se declara cuando `verifyMedia` lee la caché y confirma que TODOS los archivos están y son válidos**, y la app está precacheada. Errores tipados: red, HTTP, no-audio, tamaño, `QuotaExceededError` (sin espacio), otro error de almacenamiento, lista ilegible.
+- **Actualización «por aviso»**: el SW nuevo queda *waiting*; nunca se activa solo ni recarga. Solo el botón «Actualizar la aplicación» (Configuración, zona de adultos) envía `SKIP_WAITING` y recarga, y **no está disponible con un juego en pantalla** (`isSafeToUpdate`). `localStorage` no lo toca nada de esto. Tras actualizar, la caché de medios se reutiliza (se vuelve a descargar solo lo que cambió de huella).
+- **Estado en la UI:** `offlineStore` (Zustand) refleja el `OfflineManager` (fuente de verdad: la Cache API). Indicador en Bienvenida (`OfflineBadge`) y panel completo en Configuración (`OfflineStatus`).
+- **Sin CDN en ejecución** (CON-05): fuentes e iconos locales, CSP `default-src 'self'` + `manifest-src 'self'`; un test escanea el código y los E2E comprueban que no hay peticiones a otros orígenes.
+- Manifest: `display: standalone`, `orientation: any` (no se obliga a girar), `lang: es`, iconos 192/512 y *maskable*, colores de la paleta. Iconos originales generados con `pnpm icons`.
+- Audio y PWA: con el SW activo la app conoce los MP3 que existen y **no pide los que faltan** (`AudioManager.setKnownPaths`), así que no hay peticiones fallidas ni ruido en consola sin conexión.
+- Se solicita `navigator.storage.persist()` al iniciar la descarga (el navegador puede ignorarlo).
+
+> **ADR-019 · PWA con `injectManifest` y caché de medios propia.** *Decisión:* SW propio (Workbox `precacheAndRoute` + `NavigationRoute`) y descarga de MP3 desde la app a `pe-media-v1`. *Por qué:* el precaché de Workbox descarga todo en la instalación sin progreso ni confirmación verificable, y un fallo con un solo MP3 impediría instalar la app; así la app (2 MB) se instala siempre y los medios se descargan con indicador, reintento y verificación. *Dependencias de desarrollo añadidas:* `vite-plugin-pwa`, `workbox-build`, `workbox-window`, `workbox-precaching`, `workbox-routing` (MIT, mantenidas por Google/vite-pwa; sin telemetría ni red en ejecución; `workbox-window` entra en el JS inicial ≈ 3 KB). *Alternativa descartada:* `generateSW` con precaché total (sin control de la descarga).
 
 ## 13. Seguridad y privacidad
 

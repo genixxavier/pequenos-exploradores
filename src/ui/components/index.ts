@@ -15,3 +15,4 @@ export * from './StarRating';
 export * from './Toggle';
 export * from './icons';
 export * from './PhaserActivity';
+export * from './OfflineStatus';

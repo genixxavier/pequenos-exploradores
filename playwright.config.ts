@@ -21,6 +21,9 @@ export default defineConfig({
   expect: { timeout: 20_000 },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    // El Service Worker intercepta las peticiones y `page.route` (fixtures de audio) no las vería:
+    // el resto de pruebas lo bloquean. Solo `pwa.spec.ts` lo permite.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },
   projects: Object.entries(screens).map(([name, use]) => ({

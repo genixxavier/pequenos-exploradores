@@ -46,7 +46,9 @@ export class ExploreController {
     const { introKey, audio } = this.deps;
     // Sin gesto previo no se intenta sonar (no se crea el AudioContext antes de tiempo).
     if (introKey && audio.state === 'unlocked')
-      void audio.play(introKey, { priority: AUDIO_PRIORITY.normal });
+      void audio.play(introKey, { priority: AUDIO_PRIORITY.normal }).then((r) => {
+        if (this.isDead() && r.status === 'played') audio.stop(r.id, 0);
+      });
   }
 
   async tap(itemId: string): Promise<void> {
@@ -60,7 +62,11 @@ export class ExploreController {
     const { audio, view, bus } = this.deps;
     view.bounce(itemId);
     const result = await audio.play(item.exploreKey, { priority: AUDIO_PRIORITY.normal });
-    if (this.isDead()) return;
+    if (this.isDead()) {
+      // La pantalla se cerró mientras cargaba: esa voz no debe sonar ni pisar a la siguiente.
+      if (result.status === 'played') audio.stop(result.id, 0);
+      return;
+    }
     bus.emit('explore:tap', { itemId, audio: result.status });
 
     if (result.status === 'played') {

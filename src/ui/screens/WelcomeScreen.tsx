@@ -5,6 +5,7 @@ import {
   ButtonLink,
   GearIcon,
   IconButton,
+  OfflineBadge,
   PlaceholderArt,
   PlayIcon,
   SoundButton,
@@ -102,6 +103,8 @@ export function WelcomeScreen() {
             <PlaceholderArt glyph={banana.glyph} size={80} />
           </div>
         )}
+
+        <OfflineBadge />
 
         {/* Acción principal */}
         <div className="absolute bottom-[110px] left-1/2 -translate-x-1/2 portrait:bottom-[330px]">

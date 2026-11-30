@@ -1,7 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig, type Plugin } from 'vitest/config';
+import { mediaManifestPlugin } from './build/mediaManifest';
+import { pwaManifest } from './build/pwaManifest';
 
 const src = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
 
@@ -15,6 +18,7 @@ const CSP = [
   "font-src 'self'",
   "connect-src 'self'",
   "worker-src 'self' blob:",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -33,7 +37,30 @@ const cspPlugin = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cspPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    cspPlugin(),
+    mediaManifestPlugin(),
+    VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      // «Por aviso»: nunca se recarga solo; la app registra el worker con workbox-window.
+      registerType: 'prompt',
+      injectRegister: false,
+      manifestFilename: 'manifest.webmanifest',
+      manifest: pwaManifest,
+      injectManifest: {
+        // Solo la aplicación: los MP3 los descarga la app de forma controlada (no el precaché).
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,json,webmanifest}'],
+        // media-manifest.json SÍ se precachea: sin red es la lista de lo que hay que verificar.
+        globIgnores: ['assets/audio/**'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
   resolve: {
     alias: {
       '@domain': src('domain'),

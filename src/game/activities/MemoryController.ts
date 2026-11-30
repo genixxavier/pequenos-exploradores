@@ -79,7 +79,9 @@ export class MemoryController {
     const { introKey, audio } = this.deps;
     // Sin gesto previo no se intenta sonar (no se crea el AudioContext antes de tiempo).
     if (introKey && audio.state === 'unlocked')
-      void audio.play(introKey, { priority: AUDIO_PRIORITY.normal });
+      void audio.play(introKey, { priority: AUDIO_PRIORITY.normal }).then((r) => {
+        if (this.disposed && r.status === 'played') audio.stop(r.id, 0);
+      });
   }
 
   restart(): void {
@@ -117,7 +119,9 @@ export class MemoryController {
   private playReveal(itemId: string): void {
     const item = this.deps.items.find((i) => i.id === itemId);
     if (!item) return;
-    void this.deps.audio.play(item.exploreKey, { priority: AUDIO_PRIORITY.normal });
+    void this.deps.audio.play(item.exploreKey, { priority: AUDIO_PRIORITY.normal }).then((r) => {
+      if (this.disposed && r.status === 'played') this.deps.audio.stop(r.id, 0);
+    });
   }
 
   private async compare(signal: AbortSignal): Promise<void> {

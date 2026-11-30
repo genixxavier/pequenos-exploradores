@@ -62,7 +62,7 @@ pnpm build             # typecheck + vite build
 pnpm preview
 ```
 
-`pnpm validate:content` valida el catálogo; `pnpm audit:assets [--strict] [--write-doc]` lista los MP3 que faltan (regenera `docs/MISSING-ASSETS.md`); `pnpm fixtures:audio` regenera los MP3 de prueba.
+`pnpm icons` regenera los iconos de la PWA; `pnpm validate:content` valida el catálogo; `pnpm audit:assets [--strict] [--write-doc]` lista los MP3 que faltan (regenera `docs/MISSING-ASSETS.md`); `pnpm fixtures:audio` regenera los MP3 de prueba.
 
 Antes de dar una tarea por terminada: `typecheck`, `lint`, `format:check`, `test` y, si tocas rutas o el motor, `test:e2e`.
 
@@ -108,6 +108,7 @@ Alias de importación: `@/`, `@domain/`, `@state/`, `@infra/`, `@content/`, `@ga
 - **Audio:** el sonido de animales/frutas es siempre un **MP3 grabado** reproducido por `AudioManager`. Prohibido `speechSynthesis`, osciladores o tonos generados (un test lo comprueba). Si falta un archivo real, se declara (`MISSING-ASSETS.md`) y el botón muestra «Audio faltante»; **no se sustituye por otro sonido**. Los `FIXTURE_ONLY_*.mp3` son solo para pruebas y nunca van a `public/`.
 
 - No inventar contenido pedagógico, nombres de personajes ni textos de voz distintos de los del [ASSET-MANIFEST](docs/ASSET-MANIFEST.md) sin aprobación.
+- **PWA:** los MP3 **no** van al precaché del Service Worker (los descarga la app con verificación); una actualización **nunca** se activa sola ni durante una partida; nada de CDN ni de recursos de otro origen. Ver [docs/PWA.md](docs/PWA.md).
 - No usar TTS en el producto final (la voz es grabada).
 - No añadir assets sin registrar licencia en `source-assets/LICENSES.csv`.
 - No modificar `schemaVersion` sin migración.

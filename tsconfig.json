@@ -35,5 +35,5 @@
       "@data/*": ["./content/*"]
     }
   },
-  "include": ["src", "tests", "scripts", "*.config.ts"]
+  "include": ["src", "tests", "scripts", "build", "*.config.ts"]
 }

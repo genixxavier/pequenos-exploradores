@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fixtureFor, serveAudioFixtures, serveLongSound } from './audioFixtures';
+import { fixtureFor, serveAudioFixtures, serveLongSound, serveNoAudio } from './audioFixtures';
 import { installAudioSpy, matchesFixture, readSpy } from './audioSpy';
 import {
   currentFruitPromptId,
@@ -119,7 +119,8 @@ test.describe('FruitsExploreScene', () => {
   }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await installAudioSpy(page); // sin fixtures
+    await installAudioSpy(page);
+    await serveNoAudio(page); // las grabaciones reales existen: se fuerza su ausencia
     await open(page, '/play/fruits-explore');
     await waitScene(page, SCENES.fruitsExplore);
     await tap(page, 'apple');
@@ -312,6 +313,7 @@ test.describe('FruitsGuessScene', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await installAudioSpy(page);
+    await serveNoAudio(page);
     await startGuess(page);
     const options = await optionIds(page);
     expect(options).toHaveLength(3);
