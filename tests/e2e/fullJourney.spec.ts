@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { installAudioSpy, readSpy } from './audioSpy';
-import { open, optionIds, SCENES, tap, waitScene } from './activity';
+import { open, optionIds, SCENES, tap, waitScene, isTestNoise } from './activity';
 import { heard, identify, loadRefs, type Refs } from './realFingerprint';
 
 /**
@@ -182,7 +182,7 @@ for (const world of ['animals', 'fruits'] as const) {
     const problems: string[] = [];
     page.on('pageerror', (e) => problems.push(e.message));
     page.on('console', (m) => {
-      if (m.text().includes('GL Driver Message')) return;
+      if (isTestNoise(m.text())) return;
       if (m.type() === 'error') problems.push(m.text());
     });
     const badAudio: string[] = [];

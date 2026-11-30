@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open, tap, waitScene, SCENES } from './activity';
+import { open, tap, waitScene, SCENES, isTestNoise } from './activity';
 import {
   fixtureFor,
   fixtureManifest,
@@ -45,7 +45,7 @@ test.describe('audio real: tocar un animal ⇢ MP3 de su onomatopeya', () => {
   }) => {
     const warnings: string[] = [];
     page.on('console', (m) => {
-      if (m.text().includes('GL Driver Message')) return;
+      if (isTestNoise(m.text())) return;
       if (m.type() === 'warning' || m.type() === 'error') warnings.push(m.text());
     });
     await open(page, '/play/animals-explore');
@@ -158,7 +158,7 @@ test.describe('audio real: tocar un animal ⇢ MP3 de su onomatopeya', () => {
   test('con CSP estricta: sin errores de consola al reproducir', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => {
-      if (m.text().includes('GL Driver Message')) return;
+      if (isTestNoise(m.text())) return;
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('pageerror', (e) => errors.push(e.message));

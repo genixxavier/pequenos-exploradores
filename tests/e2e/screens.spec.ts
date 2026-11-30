@@ -1,4 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
+import { isTestNoise } from './activity';
 import { expect, test, type Page } from '@playwright/test';
 
 const ROUTES = [
@@ -41,7 +42,7 @@ for (const route of ROUTES) {
     test('se ve completa, sin scroll ni desbordes, y sin errores', async ({ page }, info) => {
       const problems: string[] = [];
       page.on('console', (m) => {
-        if (m.text().includes('GL Driver Message')) return;
+        if (isTestNoise(m.text())) return;
         if (m.type() === 'error' || m.type() === 'warning') problems.push(m.text());
       });
       page.on('pageerror', (e) => problems.push(e.message));

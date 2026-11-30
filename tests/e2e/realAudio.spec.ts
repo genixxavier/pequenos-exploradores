@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { installAudioSpy, readSpy } from './audioSpy';
-import { open, optionIds, SCENES, tap, waitScene, waitSources } from './activity';
+import { open, optionIds, SCENES, tap, waitScene, waitSources, isTestNoise } from './activity';
 
 /**
  * Validación con las GRABACIONES REALES (public/assets/audio/animals/onomatopoeia/<id>.mp3):
@@ -100,7 +100,7 @@ test.describe('grabaciones reales de los animales', () => {
     test.setTimeout(120_000);
     const problems: string[] = [];
     page.on('console', (m) => {
-      if (m.text().includes('GL Driver Message')) return;
+      if (isTestNoise(m.text())) return;
       if (m.type() === 'error') problems.push(m.text());
     });
     page.on('pageerror', (e) => problems.push(e.message));

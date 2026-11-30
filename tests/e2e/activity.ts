@@ -70,3 +70,10 @@ export async function currentFruitPromptId(page: Page): Promise<string | undefin
 export async function lastKey(page: Page): Promise<string | undefined> {
   return (await playedKeys(page)).at(-1);
 }
+
+/**
+ * Mensajes de consola que NO son de la app: ruido del GPU por software de Chromium y el aviso de
+ * Playwright al bloquear el Service Worker (las pruebas no-PWA lo bloquean a propósito).
+ */
+export const isTestNoise = (text: string): boolean =>
+  text.includes('GL Driver Message') || text.includes('blocked by Playwright');
